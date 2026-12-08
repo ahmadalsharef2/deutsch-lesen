@@ -67,6 +67,7 @@ main{max-width:1120px;margin:0 auto;padding:16px 16px 120px}
 <section id="v-lib">
 <p class="msg" id="gen-msg" style="margin:0 0 16px" hidden></p>
 <div class="due" id="cont" hidden></div>
+<div class="shelf" id="sh-me" hidden><h2>Meine Texte <span class="cnt" id="cnt-me"></span></h2><div class="grid" id="shelf-me"></div></div>
 <div class="shelf"><h2>KI &amp; Technik <span class="cnt" id="cnt-ki"></span></h2><div class="grid" id="shelf-ki"></div></div>
 <div class="shelf"><h2>Alltag in Deutschland <span class="cnt" id="cnt-alltag"></span></h2><div class="grid" id="shelf-alltag"></div></div>
 </section>
@@ -97,6 +98,9 @@ main{max-width:1120px;margin:0 auto;padding:16px 16px 120px}
 .g.pas,.legend .pas{background:var(--pas-bg);color:var(--pas)}
 .on{box-shadow:0 0 0 2px var(--ink)}.rel{box-shadow:0 0 0 2px var(--fix);background:var(--fix-bg)}
 .picked{background:var(--mark);color:#16202A}
+.text .relp,.legend .relp{box-shadow:inset 0 -2px 0 var(--ord)}.legend .relp{border-radius:0;color:var(--muted)}
+.text .ant{background:var(--mark)!important;color:#16202A!important;box-shadow:0 0 0 2px var(--ord)}
+.relbox{margin-bottom:12px;padding:8px 12px;border-radius:10px;background:var(--ord-bg)}.relbox .eq{font-family:var(--f-read);font-size:18px;color:var(--ord)}
 .t.v{text-decoration:underline dotted var(--muted);text-decoration-thickness:1.5px;text-underline-offset:5px}
 .legend .uline{text-decoration:underline dotted var(--muted);text-underline-offset:4px;color:var(--muted)}
 .fig{margin:4px 0 1.4em;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:12px;font-family:var(--f-ui)}
@@ -115,7 +119,7 @@ main{max-width:1120px;margin:0 auto;padding:16px 16px 120px}
 <div>
 <div class="rhead"><button class="back" id="back">← Alle Texte</button><span class="chip" id="r-track"></span><span class="chip c-ok" id="r-done" hidden></span><h1 id="r-title"></h1></div>
 <div class="ctrl"><button class="btn" id="play" aria-label="Text vorlesen">▶ Vorlesen</button><button class="btn" id="speed">Tempo: langsam</button></div>
-<div class="legend"><span class="sep">Trennbares Verb</span><span class="fix">Verb + Präposition</span><span class="ref">Reflexiv</span><span class="idm">Redewendung</span><span class="pas">Passiv</span><span class="ord">Satzbau</span></div>
+<div class="legend"><span class="sep">Trennbares Verb</span><span class="fix">Verb + Präposition</span><span class="ref">Reflexiv</span><span class="idm">Redewendung</span><span class="pas">Passiv</span><span class="ord">Satzbau</span><span class="relp">Relativpronomen</span></div>
 <div class="text" id="r-text" lang="de"></div>
 <div class="readrow"><button class="btn" id="mark-read">Als gelesen markieren</button></div>
 <div id="exam"></div>
@@ -181,6 +185,8 @@ main{max-width:1120px;margin:0 auto;padding:16px 16px 120px}
 <script src="texts.js"></script>
 <script src="texts2.js"></script>
 <script src="vocab.js"></script>
+<script src="rel.js"></script>
+<script src="private/texts.js"></script>
 <script>
 const TEXTS=[
 {id:"ki-whisper",track:"ki",level:"B2",title:"Whisper: Wie ein Modell gesprochene Sprache in Text verwandelt",
@@ -286,8 +292,8 @@ quiz:[{g:"Verständnis",q:"Muss man dem Arbeitgeber die Diagnose sagen?",o:["Nei
 (function(){const shuffle=q=>{const idx=q.o.map((_,i)=>i);for(let i=idx.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}q.a=idx.indexOf(q.a);q.o=idx.map(i=>q.o[i]);return q};
 const norm=t=>{Object.keys(t.gloss||{}).forEach(k=>{const v=t.gloss[k];if(Array.isArray(v))t.gloss[k]={l:v[0],t:v[1],e:v[2],s:v[3]?v[3].split(";"):[],ar:v[4],en:v[5],x:v[6]}});t.quiz=(t.quiz||[]).map(q=>shuffle(Array.isArray(q)?{g:q[0],q:q[1],o:q[2].slice(),a:q[3],w:q[4]||""}:{...q,o:q.o.slice()}));return t};
 const EX=window.EXTRA_GLOSS||{};TEXTS.forEach(t=>{if(EX[t.id])Object.assign(t.gloss,EX[t.id]);norm(t)});
-(window.MORE_TEXTS||[]).forEach(t=>TEXTS.push(norm(t)));(window.MORE_TEXTS2||[]).forEach(t=>TEXTS.push(norm(t)));
-const FX=window.EXTRA_FIG||{},VB=window.VOCAB||{};TEXTS.forEach(t=>{if(FX[t.id])t.fig=FX[t.id];const v={};(VB[t.id]||[]).forEach(s=>{const p=s.split("|");v[p[0]]={l:p[1],ar:p[2],en:p[3]}});t.vocab=v})})();
+(window.MORE_TEXTS||[]).forEach(t=>TEXTS.push(norm(t)));(window.MORE_TEXTS2||[]).forEach(t=>TEXTS.push(norm(t)));(window.PRIVATE_TEXTS||[]).forEach(t=>{t.priv=true;TEXTS.push(norm(t))});
+const FX=window.EXTRA_FIG||{},VB=window.VOCAB||{};TEXTS.forEach(t=>{if(FX[t.id])t.fig=FX[t.id];const v={};(t.words||VB[t.id]||[]).forEach(s=>{const p=s.split("|");v[p[0]]={l:p[1],ar:p[2],en:p[3]}});t.vocab=v})})();
 const SUGG0={ki:["Mixture of Experts","Vision Transformer","RLHF","Quantisierung","RAG mit Vektordatenbanken","Graph Neural Networks","CNNs für Bilderkennung","Knowledge Distillation","Speculative Decoding","Reinforcement Learning"],
 alltag:["Krankenkasse wählen","Handyvertrag kündigen","Mülltrennung im Haus","Mahnung bekommen","Elternabend in der Kita","Führerschein umschreiben","Kontoeröffnung","Rundfunkbeitrag","WG-Casting","Steuererklärung mit ELSTER","Termin bei der Ausländerbehörde","Kündigungsfrist im Mietvertrag"]};
 const SUGG={ki:[],alltag:[]};
@@ -317,9 +323,9 @@ function doneTopics(){return new Set(Object.values(S.gen).map(t=>t.topic))}
 function renderLib(){const L=allTexts(),dn=doneTopics();
 const lt=S.last&&getText(S.last),ct=$("cont");ct.hidden=!lt||isPassed(lt);
 if(!ct.hidden)ct.innerHTML=`<span>Weiterlesen: <b lang="de">${esc(lt.title)}</b></span><a class="btn pri" href="#lesen-${esc(lt.id)}" style="text-decoration:none">Öffnen</a>`;
-["ki","alltag"].forEach(tr=>{const T=L.filter(t=>(t.track==="ki")===(tr==="ki")),fresh=T.filter(t=>!isRead(t)&&!isPassed(t)),rd=T.filter(t=>isRead(t)&&!isPassed(t)),done=T.filter(isPassed);
+["me","ki","alltag"].forEach(tr=>{const T=L.filter(t=>(["me","ki"].includes(t.track)?t.track:"alltag")===tr),fresh=T.filter(t=>!isRead(t)&&!isPassed(t)),rd=T.filter(t=>isRead(t)&&!isPassed(t)),done=T.filter(isPassed);
 $("cnt-"+tr).textContent=`${rd.length+done.length}/${T.length} gelesen · ${done.length} bestanden`;
-$("shelf-"+tr).innerHTML=fresh.concat(rd,done).map(card).join("")+SUGG[tr].filter(s=>!dn.has(s)).map(s=>topicCard(s,tr)).join("")})}
+$("shelf-"+tr).innerHTML=fresh.concat(rd,done).map(card).join("")+(SUGG[tr]||[]).filter(s=>!dn.has(s)).map(s=>topicCard(s,tr)).join("");if(tr==="me")$("sh-me").hidden=!T.length})}
 document.querySelector("#v-lib").addEventListener("click",e=>{const b=e.target.closest("[data-topic]");if(b)generate(b.dataset.topic,b.dataset.track,b)});
 $("rand").onclick=()=>{const dn=doneTopics();const pool=[];["ki","alltag"].forEach(tr=>SUGG[tr].forEach(s=>{if(!dn.has(s))pool.push([s,tr])}));
 if(!pool.length){const L=allTexts();const un=L.filter(t=>!isPassed(t));const P=un.length?un:L;let t=P[Math.floor(Math.random()*P.length)];if(cur&&P.length>1&&t.id===cur.id)t=P.find(x=>x.id!==cur.id);location.hash="#lesen-"+t.id;return}
@@ -339,19 +345,38 @@ sg.x.split(/([A-Za-zÄÖÜäöüß0-9][A-Za-zÄÖÜäöüß0-9\-]*)/).forEach((p
 if(i%2){html+=`<span class="t${t.vocab&&t.vocab[pc]?" v":""}" tabindex="0" role="button">${esc(pc)}</span>`}
 else{html+=esc(pc);if(/[.!?;:][»“"]?\s/.test(pc)){si++;html+=`</span><span class="sent" data-s="${pi}-${si}">`}}})});
 html+="</span></p>";if(t.fig&&t.fig.after===pi+1)html+=`<figure class="fig">${t.fig.svg}<figcaption lang="de">${esc(t.fig.cap)}</figcaption></figure>`});
-$("r-text").innerHTML=html}
+$("r-text").innerHTML=html;markRel(t)}
+const relsOf=t=>t.rel||(window.REL||{})[t.id]||[];
+/* find antecedent, pronoun and final verb of each relative clause and tag their spans */
+function markRel(t){const R=relsOf(t);document.querySelectorAll("#r-text p").forEach(p=>{const full=p.textContent,spans=[];let off=0,n;
+const walk=document.createTreeWalker(p,NodeFilter.SHOW_TEXT);while((n=walk.nextNode())){const el=n.parentElement.closest(".t,.g");if(el)spans.push([off,off+n.length,el]);off+=n.length}
+R.forEach(([snip,pron,ant],i)=>{const at=full.indexOf(snip);if(at<0)return;const end=at+snip.length;
+const word=(w,from)=>{const re=new RegExp("(?<![A-Za-zÄÖÜäöüß-])"+w+"(?![A-Za-zÄÖÜäöüß-])","g");re.lastIndex=from;const m=re.exec(full);return m&&m.index<end?[m.index,m.index+w.length]:null};
+const a=word(ant,at),q=a&&word(pron,a[1]);if(!q)return;
+const mark=(rg,key,cls)=>spans.forEach(([x,y,el])=>{if(x<rg[1]&&y>rg[0]){if(el.dataset[key]==null)el.dataset[key]=i;if(cls)el.classList.add(cls)}});
+const last=snip.match(/[A-Za-zÄÖÜäöüß]+(?=[^A-Za-zÄÖÜäöüß]*$)/);mark(a,"rela");mark(q,"relq","relp");if(last)mark([end-snip.length+last.index,end-snip.length+last.index+last[0].length],"relv")})})}
+function showRel(i,full){const[snip,pron,ant,ar,en,note]=relsOf(cur)[i];
+document.querySelectorAll(`#r-text [data-rela="${i}"]`).forEach(e=>e.classList.add("ant"));
+document.querySelectorAll(`#r-text [data-relq="${i}"]`).forEach(e=>e.classList.add("on"));
+const box=`<div class="relbox"><div class="eq" lang="de"><b>${esc(pron)}</b> = <b>${esc(ant)}</b></div>${note?`<div class="small" lang="de">${esc(note)}</div>`:""}${full?`<div class="de-x" lang="de" style="margin-top:8px">${esc(snip)}</div><div class="ar" lang="ar">${esc(ar)}</div><div class="small" lang="en">${esc(en)}</div>`:""}</div>`;
+if(!full){panel.querySelector(".p-head").insertAdjacentHTML("afterend",box);return}
+panel.classList.remove("empty");panel.dataset.kind="ord";
+panel.innerHTML=`<div class="p-head"><h3 lang="de">${esc(pron)} → ${esc(ant)}</h3><button class="icon-btn" id="p-say" aria-label="Aussprache anhören">🔊</button><button class="p-x" id="p-x" aria-label="Schließen">×</button></div><span class="chip">Relativsatz</span><div style="margin-top:12px">${box}</div>`;
+$("p-x").onclick=closePanel;$("p-say").onclick=()=>sayPhrase(snip)}
 function openText(id){const t=getText(id);if(!t){location.hash="#bibliothek";return}cur=t;stopAudio();
-$("r-title").textContent=t.title;$("r-track").textContent=t.track==="ki"?"KI & Technik":"Alltag";
+$("r-title").textContent=t.title;$("r-track").textContent=t.track==="me"?"Meine Texte":t.track==="ki"?"KI & Technik":"Alltag";
 renderText(t);closePanel();renderExam(t);showDone(t);if(S.last!==t.id){S.last=t.id;save()}window.scrollTo(0,0)}
 $("mark-read").onclick=()=>{if(!cur)return;const p=S.prog[cur.id]||{};if(p.read&&!p.best&&p.best!==0){delete p.read}else p.read=Date.now();p.at=Date.now();S.prog[cur.id]=p;save();showDone(cur)};
 $("back").onclick=()=>{location.hash="#bibliothek"};
 
-function clearMarks(){document.querySelectorAll("#r-text .on,#r-text .rel,#r-text .picked").forEach(e=>e.classList.remove("on","rel","picked"))}
+function clearMarks(){document.querySelectorAll("#r-text .on,#r-text .rel,#r-text .picked,#r-text .ant").forEach(e=>e.classList.remove("on","rel","picked","ant"))}
 function onTap(el){if(!el)return;clearMarks();
+const d=el.dataset,ri=d.relq!=null?d.relq:d.rela!=null?d.rela:d.relv;
 const sent=el.closest(".sent");const ctx=sent?sent.textContent.trim():"";
 if(el.classList.contains("g")){const k=el.dataset.k;document.querySelectorAll(`#r-text .g[data-k="${k}"]`).forEach(e=>e.classList.add("on"));
-showEntry(cur.gloss[k]);return}
-el.classList.add("picked");const vb=cur.vocab&&cur.vocab[el.textContent];if(vb){showQuick(vb,el.textContent,ctx,sent,el);return}lookup(el.textContent,ctx,sent,el)}
+showEntry(cur.gloss[k]);if(ri!=null)showRel(ri);return}
+el.classList.add("picked");const vb=cur.vocab&&cur.vocab[el.textContent];if(vb){showQuick(vb,el.textContent,ctx,sent,el);if(ri!=null)showRel(ri);return}
+if(ri!=null){showRel(ri,true);return}lookup(el.textContent,ctx,sent,el)}
 function showQuick(v,word,ctx,sent,el){panel.classList.remove("empty");panel.dataset.kind="w";
 panel.innerHTML=`<div class="p-head"><h3 lang="de">${esc(v.l)}</h3><button class="icon-btn" id="p-say" aria-label="Aussprache anhören">🔊</button><button class="p-x" id="p-x" aria-label="Schließen">×</button></div><div class="tr"><div class="lab">العربية</div><div class="ar" lang="ar">${esc(v.ar)}</div><div class="lab">English</div><div class="en" lang="en">${esc(v.en)}</div></div>${sample?`<div style="margin-top:14px"><button class="btn" id="p-more">Auf Deutsch erklären</button></div>`:""}`;
 $("p-x").onclick=closePanel;$("p-say").onclick=()=>say(v.l.replace(/\(.*?\)/g,""));const m=$("p-more");if(m)m.onclick=()=>lookup(word,ctx,sent,el)}
@@ -359,10 +384,11 @@ $("r-text").addEventListener("click",e=>{if(selText().includes(" "))return;onTap
 /* all underlined words of all texts, by the form in the text: translations for a selected phrase */
 const TOK=/[A-Za-zÄÖÜäöüß0-9][A-Za-zÄÖÜäöüß0-9\-]*/g;let DICT=null;
 function dict(){if(DICT)return DICT;DICT={};allTexts().forEach(t=>Object.entries(t.vocab||{}).forEach(([w,e])=>{if(!DICT[w])DICT[w]=e}));return DICT}
+const playWord=w=>{const f=`audio/w/${hashOf(w)}.mp3`,my=runId;return playSrc(f).catch(e=>{if(my!==runId)throw e;return playSrc("private/"+f)})};
 /* a phrase is read word by word from the word recordings (works without a browser voice); browser voice if a recording is missing */
 async function sayPhrase(x){if(tts){tts.speak(x,{language:"de",rate}).catch(()=>{});return}
 stopAudio();const my=runId,ws=x.match(TOK)||[];
-for(let i=0;i<ws.length;i++){if(my!==runId)return;try{await playSrc(`audio/w/${hashOf(ws[i])}.mp3`)}catch(e){if(my===runId&&i===0)webSay(x);return}}}
+for(let i=0;i<ws.length;i++){if(my!==runId)return;try{await playWord(ws[i])}catch(e){if(my===runId&&i===0)webSay(x);return}}}
 /* selecting text: phrase card with audio, copy, and the marked words inside the selection */
 function selText(){const s=getSelection();if(!s||s.isCollapsed||!s.rangeCount)return"";const r=$("r-text");if(!r.contains(s.anchorNode)||!r.contains(s.focusNode))return"";return s.toString().replace(/\s+/g," ").trim()}
 function onSelect(){const x=selText();if(!x.includes(" "))return;const s=getSelection(),rg=s.getRangeAt(0),seen=new Set(),items=[];
@@ -441,7 +467,7 @@ const hashOf=t=>{let h=0x811c9dc5;for(const b of new TextEncoder().encode(String
 function playSrc(src){return new Promise((res,rej)=>{aud.onended=()=>res();aud.onerror=()=>rej(0);aud.src=src;aud.playbackRate=rate;aud.play().catch(rej)})}
 async function fileSpeak(t){const my=++runId;
 for(let i=0;i<t.paras.length;i++){if(my!==runId)return true;markPara(i);
-try{await playSrc(`audio/p/${t.id}-${i}.mp3`)}catch(e){if(my!==runId)return true;if(i===0)return false;setPlay(false);return true}}
+try{await playSrc(`${t.priv?"private/":""}audio/p/${t.id}-${i}.mp3`)}catch(e){if(my!==runId)return true;if(i===0)return false;setPlay(false);return true}}
 if(my===runId)setPlay(false);return true}
 function sentences(t){return(t.match(/[^.!?…]+[.!?…]*["»«“”]*\s*/g)||[t]).filter(s=>s.trim())}
 let deVoice=null;
@@ -462,7 +488,7 @@ if(playing&&cur===t)webSpeak(lines)};
 $("speed").onclick=()=>{rate=rate<0.9?1:0.85;$("speed").textContent="Tempo: "+(rate<0.9?"langsam":"normal");aud.playbackRate=rate;if(tts&&playing)try{tts.setRate(rate)}catch(e){}};
 function webSay(text){if(!window.speechSynthesis){setSync(NOVOICE);return}try{speechSynthesis.cancel();setTimeout(()=>{pickVoice();if(!speechSynthesis.getVoices().length){setSync(NOVOICE);return}speechSynthesis.speak(mkU(text));speechSynthesis.resume()},120)}catch(e){}}
 function say(text){if(tts){tts.speak(text,{language:"de",rate}).catch(()=>{});return}
-stopAudio();const my=runId;playSrc(`audio/w/${hashOf(text)}.mp3`).catch(()=>{if(my===runId)webSay(text)})}
+stopAudio();const my=runId;playWord(text).catch(()=>{if(my===runId)webSay(text)})}
 
 /* ---------- exam ---------- */
 const PASS=0.8;
