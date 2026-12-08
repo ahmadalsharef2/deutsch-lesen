@@ -352,17 +352,25 @@ function showQuick(v,word,ctx,sent,el){panel.classList.remove("empty");panel.dat
 panel.innerHTML=`<div class="p-head"><h3 lang="de">${esc(v.l)}</h3><button class="icon-btn" id="p-say" aria-label="Aussprache anhören">🔊</button><button class="p-x" id="p-x" aria-label="Schließen">×</button></div><div class="tr"><div class="lab">العربية</div><div class="ar" lang="ar">${esc(v.ar)}</div><div class="lab">English</div><div class="en" lang="en">${esc(v.en)}</div></div>${sample?`<div style="margin-top:14px"><button class="btn" id="p-more">Auf Deutsch erklären</button></div>`:""}`;
 $("p-x").onclick=closePanel;$("p-say").onclick=()=>say(v.l.replace(/\(.*?\)/g,""));const m=$("p-more");if(m)m.onclick=()=>lookup(word,ctx,sent,el)}
 $("r-text").addEventListener("click",e=>{if(selText().includes(" "))return;onTap(e.target.closest(".t,.g"))});
+/* all underlined words of all texts, by the form in the text: translations for a selected phrase */
+const TOK=/[A-Za-zÄÖÜäöüß0-9][A-Za-zÄÖÜäöüß0-9\-]*/g;let DICT=null;
+function dict(){if(DICT)return DICT;DICT={};allTexts().forEach(t=>Object.entries(t.vocab||{}).forEach(([w,e])=>{if(!DICT[w])DICT[w]=e}));return DICT}
+/* a phrase is read word by word from the word recordings (works without a browser voice); browser voice if a recording is missing */
+async function sayPhrase(x){if(tts){tts.speak(x,{language:"de",rate}).catch(()=>{});return}
+stopAudio();const my=runId,ws=x.match(TOK)||[];
+for(let i=0;i<ws.length;i++){if(my!==runId)return;try{await playSrc(`audio/w/${hashOf(ws[i])}.mp3`)}catch(e){if(my===runId&&i===0)webSay(x);return}}}
 /* selecting text: phrase card with audio, copy, and the marked words inside the selection */
 function selText(){const s=getSelection();if(!s||s.isCollapsed||!s.rangeCount)return"";const r=$("r-text");if(!r.contains(s.anchorNode)||!r.contains(s.focusNode))return"";return s.toString().replace(/\s+/g," ").trim()}
 function onSelect(){const x=selText();if(!x.includes(" "))return;const s=getSelection(),rg=s.getRangeAt(0),seen=new Set(),items=[];
 document.querySelectorAll("#r-text .g,#r-text .t.v").forEach(el=>{if(!rg.intersectsNode(el))return;
 const e=el.classList.contains("g")?cur.gloss[el.dataset.k]:cur.vocab[el.textContent];if(!e||seen.has(e.l))return;seen.add(e.l);items.push(e)});
+const D=dict();x.match(TOK).forEach(w=>{const e=D[w]||D[w.toLowerCase()];if(e&&!seen.has(e.l)){seen.add(e.l);items.push(e)}});
 const an=s.anchorNode&&(s.anchorNode.nodeType===1?s.anchorNode:s.anchorNode.parentElement),sent=an&&an.closest(".sent"),ctx=sent?sent.textContent.trim():x;
 panel.classList.remove("empty");panel.dataset.kind="w";
 panel.innerHTML=`<div class="p-head"><h3 lang="de">${esc(x.length>160?x.slice(0,160)+"…":x)}</h3><button class="icon-btn" id="p-say" aria-label="Vorlesen">🔊</button><button class="p-x" id="p-x" aria-label="Schließen">×</button></div>
 ${items.length?`<ul class="sl">${items.map(e=>`<li><b lang="de">${esc(e.l)}</b><div class="ar" lang="ar">${esc(e.ar)}</div><div class="small" lang="en">${esc(e.en)}</div></li>`).join("")}</ul>`:""}
-<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn" id="p-copy">Kopieren</button>${sample?`<button class="btn" id="p-more">Erklären</button>`:""}</div>`;
-$("p-x").onclick=closePanel;$("p-say").onclick=()=>say(x);
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><a class="btn" href="https://translate.google.com/?sl=de&tl=ar&op=translate&text=${encodeURIComponent(x)}" target="_blank" rel="noopener" style="text-decoration:none">Übersetzen (AR)</a><a class="btn" href="https://translate.google.com/?sl=de&tl=en&op=translate&text=${encodeURIComponent(x)}" target="_blank" rel="noopener" style="text-decoration:none">EN</a><button class="btn" id="p-copy">Kopieren</button>${sample?`<button class="btn" id="p-more">Erklären</button>`:""}</div>`;
+$("p-x").onclick=closePanel;$("p-say").onclick=()=>sayPhrase(x);
 $("p-copy").onclick=()=>{try{navigator.clipboard.writeText(x).then(()=>{$("p-copy").textContent="Kopiert"},()=>{})}catch(e){}};
 const m=$("p-more");if(m)m.onclick=()=>lookup(x,ctx,sent,null)}
 let selT=null;$("r-text").addEventListener("mouseup",()=>setTimeout(onSelect,0));
