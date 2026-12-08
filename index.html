@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deutsch lesen</title>
+<meta name="claude:search" content="A German reading trainer with texts about AI engineering and everyday life in Germany. Tap underlined words for an instant Arabic and English translation, or any word to see synonyms, an explanation in easy German, and an Arabic and English translation, with separable verbs and fixed phrases highlighted. Each text has recorded audio and a short multiple-choice exam that mixes comprehension, grammar of every level and word combinations. Similar to a graded reader.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#2450B8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,500;7..72,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Plan: a quiet reading room. Cool paper, ink text, two highlight colors that encode grammar (violet = separable verb, teal = words that belong together). Layout: library shelves; reader with text left and word card right (bottom sheet on phones). */
+:root{--bg:#F2F4F6;--card:#FFFFFF;--ink:#16202A;--muted:#5B6773;--line:#DCE1E6;--accent:#2450B8;--accent-bg:#E6ECFA;--sep:#5B3FC4;--sep-bg:#ECE7FB;--fix:#0B6E62;--fix-bg:#DDF2EE;--ord:#8A4B00;--ord-bg:#FCEBD2;--mark:#F4D35E;--ok:#1E7A3C;--ok-bg:#E2F3E6;--bad:#B3261E;--bad-bg:#FBE6E4;--f-read:"Literata",Georgia,serif;--f-ui:"IBM Plex Sans",system-ui,sans-serif;--f-ar:"IBM Plex Sans Arabic","Noto Sans Arabic",Tahoma,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1419;--card:#182029;--ink:#E6EBF0;--muted:#9AA6B2;--line:#2A3540;--accent:#8EAEF5;--accent-bg:#1D2A45;--sep:#B9A6FF;--sep-bg:#2B2347;--fix:#6FD6C4;--fix-bg:#143A35;--ord:#F2B866;--ord-bg:#3A2A12;--mark:#C9A93A;--ok:#7DD39A;--ok-bg:#163423;--bad:#F2A39C;--bad-bg:#3D1C1A;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0F1419;--card:#182029;--ink:#E6EBF0;--muted:#9AA6B2;--line:#2A3540;--accent:#8EAEF5;--accent-bg:#1D2A45;--sep:#B9A6FF;--sep-bg:#2B2347;--fix:#6FD6C4;--fix-bg:#143A35;--ord:#F2B866;--ord-bg:#3A2A12;--mark:#C9A93A;--ok:#7DD39A;--ok-bg:#163423;--bad:#F2A39C;--bad-bg:#3D1C1A;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{margin:0}body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--f-ui)}
+h1,h2,h3{text-wrap:balance;margin:0;font-weight:600}button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,.t:focus-visible,.g:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.top-in{max-width:1120px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-family:var(--f-read);font-size:20px;font-weight:600;margin-right:auto}
+.brand small{display:block;font:12px var(--f-ui);color:var(--muted)}
+.nav{display:flex;gap:4px}.nav a{padding:7px 12px;border-radius:8px;color:var(--muted);text-decoration:none;font-weight:500;font-size:15px}
+.nav a.on{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.badge{display:inline-block;min-width:20px;padding:0 6px;margin-left:4px;border-radius:10px;background:var(--accent);color:var(--card);font-size:12px;text-align:center;line-height:20px}
+.sync{font-size:12px;color:var(--muted);width:100%}
+main{max-width:1120px;margin:0 auto;padding:16px 16px 120px}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px 14px;font-weight:500;min-height:40px}
+.btn:hover{border-color:var(--muted)}.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--card)}
+.btn[disabled]{opacity:.55;cursor:default}
+.chip{display:inline-block;font-size:12px;padding:2px 8px;border-radius:6px;background:var(--accent-bg);color:var(--accent);font-weight:500}
+</style>
+<header class="top"><div class="top-in">
+<div class="brand">Deutsch lesen<small>KI &amp; Alltag in Deutschland</small></div>
+<button class="btn pri" id="rand">Zufälliges Thema</button>
+<div class="sync" id="sync"></div>
+</div></header>
+
+<main id="app">
+<style>
+.shelf{margin:8px 0 28px}.shelf h2{font-size:18px;margin-bottom:12px}.shelf p.sub{margin:0 0 12px;color:var(--muted);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.tcard{display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.tcard:hover{border-color:var(--muted)}.tcard h3{font-family:var(--f-read);font-size:17px;font-weight:600;line-height:1.3}
+.tcard .meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:auto;font-size:13px;color:var(--muted)}
+.due{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap;background:var(--accent-bg);border-radius:12px;padding:12px 16px;margin-bottom:24px}
+.gen{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:28px}
+.gen h2{font-size:18px;margin-bottom:4px}.gen p{margin:0 0 12px;color:var(--muted);font-size:14px}
+.gen-row{display:flex;gap:8px;flex-wrap:wrap}.gen-row input{flex:1 1 240px;min-height:40px;border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:var(--bg);color:var(--ink);font:inherit}
+.gen-row select{min-height:40px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--bg);color:var(--ink);font:inherit}
+.sugg{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.sugg button{border:1px dashed var(--line);background:none;border-radius:16px;padding:4px 10px;font-size:13px;color:var(--muted)}
+.sugg button:hover{color:var(--ink);border-color:var(--muted)}
+.msg{font-size:14px;margin-top:8px;color:var(--muted)}.msg.err{color:var(--bad)}
+.cnt{font:500 13px var(--f-ui);color:var(--ok);margin-left:6px}
+.tcard.done{border-left:4px solid var(--ok)}.tcard.done h3{color:var(--muted)}
+.chip.c-ok{background:var(--ok-bg);color:var(--ok)}.chip.c-read{background:var(--accent-bg);color:var(--accent)}.tcard.read{border-left:4px solid var(--accent)}
+.cnt{color:var(--muted)}.chip.c-try{background:var(--ord-bg);color:var(--ord)}
+</style>
+<section id="v-lib">
+<p class="msg" id="gen-msg" style="margin:0 0 16px" hidden></p>
+<div class="due" id="cont" hidden></div>
+<div class="shelf"><h2>KI &amp; Technik <span class="cnt" id="cnt-ki"></span></h2><div class="grid" id="shelf-ki"></div></div>
+<div class="shelf"><h2>Alltag in Deutschland <span class="cnt" id="cnt-alltag"></span></h2><div class="grid" id="shelf-alltag"></div></div>
+</section>
+
+<style>
+.reader{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start}
+@media (max-width:900px){.reader{grid-template-columns:minmax(0,1fr)}}
+.rhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.rhead h1{font-family:var(--f-read);font-size:26px;line-height:1.25;width:100%;margin-top:6px}
+.back{border:none;background:none;color:var(--accent);padding:4px 0;font-weight:500}
+.ctrl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0 14px}
+.legend{display:flex;gap:8px;flex-wrap:wrap;font-size:13px;margin-bottom:16px}
+.legend span{padding:2px 8px;border-radius:6px}
+.text{font-family:var(--f-read);font-size:19px;line-height:1.9;max-width:66ch}
+.text p{margin:0 0 1.1em;padding:2px 6px;margin-left:-6px;border-radius:8px}
+.text p.reading{background:var(--accent-bg)}
+.text ::selection{background:var(--mark);color:#16202A}
+.readrow{max-width:66ch;margin:8px 0 0}#mark-read.on{background:var(--ok-bg);border-color:var(--ok);color:var(--ok);box-shadow:none}
+.sl{list-style:none;padding:0;margin:12px 0 0}.sl li{padding:8px 0;border-top:1px solid var(--line)}.sl b{font-family:var(--f-read);font-weight:600}.sl .ar{font-size:18px}
+.t,.g{cursor:pointer;border-radius:4px}
+.t:hover{background:var(--line)}
+.g{padding:0 2px}.g.w{border-bottom:2px dotted var(--muted)}
+.g.sep,.legend .sep{background:var(--sep-bg);color:var(--sep)}
+.g.fix,.legend .fix{background:var(--fix-bg);color:var(--fix)}
+.g.ord,.legend .ord{background:var(--ord-bg);color:var(--ord)}
+.on{box-shadow:0 0 0 2px var(--ink)}.rel{box-shadow:0 0 0 2px var(--fix);background:var(--fix-bg)}
+.picked{background:var(--mark);color:#16202A}
+.t.v{text-decoration:underline dotted var(--muted);text-decoration-thickness:1.5px;text-underline-offset:5px}
+.legend .uline{text-decoration:underline dotted var(--muted);text-underline-offset:4px;color:var(--muted)}
+.fig{margin:4px 0 1.4em;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:12px;font-family:var(--f-ui)}
+.fig{overflow-x:auto}.fig svg{display:block;width:100%;min-width:500px;height:auto;max-width:620px;margin:0 auto}
+.fig text{fill:var(--ink);font-family:var(--f-ui)}.fig .tm{fill:var(--muted)}.fig .tb{font-weight:600}
+.fig .n{fill:var(--bg);stroke:var(--muted);stroke-width:1}.fig .a{fill:var(--accent-bg);stroke:var(--accent)}
+.fig .b{fill:var(--fix-bg);stroke:var(--fix)}.fig .c{fill:var(--ord-bg);stroke:var(--ord)}
+.fig .emp{fill:none;stroke:none}.fig .emp2{fill:none;stroke:var(--line)}
+.fig .ln,.fig .ax{stroke:var(--muted);stroke-width:1.3;fill:none}.fig .ahd{fill:var(--muted)}
+.fig .frame{fill:none;stroke:var(--fix);stroke-dasharray:5 4}.fig .sep{stroke:var(--line)}
+.fig .curve{stroke:var(--accent);stroke-width:2.5}
+.fig figcaption{font-size:14px;line-height:1.5;color:var(--muted);margin-top:10px}
+</style>
+<section id="v-read" hidden>
+<div class="reader">
+<div>
+<div class="rhead"><button class="back" id="back">← Alle Texte</button><span class="chip" id="r-track"></span><span class="chip c-ok" id="r-done" hidden></span><h1 id="r-title"></h1></div>
+<div class="ctrl"><button class="btn" id="play" aria-label="Text vorlesen">▶ Vorlesen</button><button class="btn" id="speed">Tempo: langsam</button></div>
+<div class="legend"><span class="sep">Trennbares Verb</span><span class="fix">Gehört zusammen</span><span class="ord">Satzbau</span></div>
+<div class="text" id="r-text" lang="de"></div>
+<div class="readrow"><button class="btn" id="mark-read">Als gelesen markieren</button></div>
+<div id="exam"></div>
+</div>
+<aside id="panel" aria-live="polite"></aside>
+</div>
+</section>
+
+<style>
+#panel{position:sticky;top:96px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;min-height:160px}
+@media (max-width:900px){#panel{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:9;border-radius:16px 16px 0 0;max-height:62vh;overflow:auto;box-shadow:0 -6px 24px rgba(0,0,0,.18);padding-bottom:calc(16px + env(safe-area-inset-bottom))}#panel.empty{display:none}}
+.p-head{display:flex;align-items:flex-start;gap:8px}.p-head h3{font-family:var(--f-read);font-size:21px;line-height:1.3;flex:1}
+.p-x{border:none;background:none;font-size:22px;line-height:1;padding:2px 6px;color:var(--muted)}
+.lab{font-size:12px;color:var(--muted);margin:12px 0 2px;text-transform:none;font-weight:500}
+.syn{display:flex;gap:6px;flex-wrap:wrap}.syn span{border:1px solid var(--line);border-radius:14px;padding:2px 10px;font-size:14px}
+.ar{font-family:var(--f-ar);font-size:22px;line-height:1.6;direction:rtl;text-align:right}
+.small{font-size:13px;color:var(--muted)}
+.icon-btn{border:1px solid var(--line);background:var(--card);border-radius:8px;min-width:36px;min-height:36px}
+/* word card: colour follows the highlight colour of the word in the text */
+#panel{--k:var(--accent);--k-bg:var(--accent-bg)}
+#panel[data-kind="sep"]{--k:var(--sep);--k-bg:var(--sep-bg)}#panel[data-kind="fix"]{--k:var(--fix);--k-bg:var(--fix-bg)}#panel[data-kind="ord"]{--k:var(--ord);--k-bg:var(--ord-bg)}
+#panel:not(.empty){border-top:4px solid var(--k)}
+#panel .chip{background:var(--k-bg);color:var(--k)}
+#panel .icon-btn{background:var(--k-bg);border-color:transparent;color:var(--k)}#panel .icon-btn:hover{border-color:var(--k)}
+#panel .lab{color:var(--k);font-weight:600;letter-spacing:.02em}
+.expl{font-family:var(--f-read);font-size:17px;border-left:3px solid var(--k);padding:2px 0 2px 10px}
+.syn span{background:var(--k-bg);color:var(--k);border-color:transparent}
+.tr{margin-top:14px;background:var(--bg);border-radius:10px;padding:4px 12px 10px}
+.tr .lab{color:var(--muted)!important}.tr .en{font-size:16px}
+</style>
+
+<style>
+.exam{margin-top:28px;border-top:1px solid var(--line);padding-top:20px;max-width:66ch}
+.exam h2{font-size:20px;margin-bottom:4px}
+.q{margin:18px 0}.q .qt{font-family:var(--f-read);font-size:18px;margin:4px 0 8px}
+.opt{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:10px 12px;margin:6px 0;min-height:44px;font-family:var(--f-read);font-size:16px}
+.opt:hover{border-color:var(--muted)}.opt.ok{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}.opt.bad{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+.why{font-size:14px;color:var(--muted);margin-top:4px}
+.score{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.score.pass{background:var(--ok-bg);border-color:var(--ok)}.score.pass b{color:var(--ok)}.score.fail{background:var(--bad-bg);border-color:var(--bad)}.score.fail b{color:var(--bad)}
+.opt.sel{border-color:var(--accent);background:var(--accent-bg);box-shadow:inset 0 0 0 1px var(--accent)}
+.q.q-bad .qt{color:var(--bad)}
+.submit{display:flex;gap:12px;align-items:center;margin:20px 0 12px}
+</style>
+
+<style>
+.rev{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;align-items:start}
+@media (max-width:900px){.rev{grid-template-columns:minmax(0,1fr)}}
+.fc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;min-height:240px}
+.fc h2{font-family:var(--f-read);font-size:28px;margin:6px 0 10px}
+.ctx{font-family:var(--f-read);font-size:17px;color:var(--muted)}.ctx b{color:var(--ink);background:var(--mark);color:#16202A;padding:0 2px;border-radius:3px;font-weight:500}
+.fc-act{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
+.side{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.side h3{font-size:16px;margin-bottom:8px}
+.weak{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;background:var(--bad)}
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}.stat div{background:var(--bg);border-radius:8px;padding:10px}.stat b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+.stat span{font-size:12px;color:var(--muted)}
+</style>
+</main>
+
+<script src="texts.js"></script>
+<script src="texts2.js"></script>
+<script src="vocab.js"></script>
+<script>
+const TEXTS=[
+{id:"ki-whisper",track:"ki",level:"B2",title:"Whisper: Wie ein Modell gesprochene Sprache in Text verwandelt",
+paras:["Whisper ist ein Modell für Spracherkennung, [[rs|das]] OpenAI 2022 [[vo|vorgestellt]] [[rs|hat]]. Es [[ba|basiert]] [[ba|auf]] einer Transformer-Architektur mit Encoder und Decoder. Anders als viele frühere Systeme wurde es [[ns|nicht]] mit sorgfältig [[ab|aufbereiteten]] Daten trainiert, [[ns|sondern]] mit etwa 680.000 Stunden Audio aus dem Internet samt den dazugehörigen Texten.",
+"Zuerst wird das Audiosignal in Abschnitte von 30 Sekunden zerlegt. Jeder Abschnitt wird in ein Log-Mel-Spektrogramm [[um|umgewandelt]], also in eine Art Bild, das zeigt, [[iq|welche]] Frequenzen zu welchem Zeitpunkt wie stark [[iq|vorkommen]]. Der Encoder verarbeitet dieses Bild und erzeugt daraus eine Folge von Vektoren, die den Inhalt des Abschnitts [[zf|zusammenfassen]].",
+"Der Decoder schreibt dann den Text Token für Token, ähnlich wie ein Sprachmodell. Dabei [[gr|greift]] er über Cross-Attention [[gr|auf]] die Vektoren des Encoders [[gr|zu]]. Spezielle Tokens am Anfang [[fl|legen]] [[fl|fest]], welche Aufgabe das Modell erfüllen soll, zum Beispiel Deutsch transkribieren oder direkt ins Englische übersetzen. [[wl|Weil]] die Trainingsdaten so vielfältig [[wl|waren]], [[zk|kommt]] Whisper auch mit Hintergrundgeräuschen und Akzenten relativ gut [[zk|zurecht]]."],
+gloss:{vo:{l:"vorstellen",t:"Trennbares Verb",e:"Hier: etwas Neues zum ersten Mal öffentlich zeigen",s:["präsentieren","veröffentlichen","bekannt machen"],ar:"يُقدِّم، يكشف عن",en:"to present, to introduce"},
+ba:{l:"basieren auf (+ Dativ)",t:"Verb + Präposition",e:"etwas als Grundlage haben",s:["beruhen auf","aufbauen auf","sich stützen auf"],ar:"يعتمد على",en:"to be based on"},
+ab:{l:"aufbereiten",t:"Trennbares Verb",e:"Daten so bearbeiten, dass man sie gut benutzen kann",s:["vorbereiten","bereinigen","bearbeiten"],ar:"يُعالِج، يُهيِّئ (البيانات)",en:"to prepare, to clean (data)"},
+um:{l:"umwandeln in (+ Akkusativ)",t:"Trennbares Verb",e:"etwas in eine andere Form bringen",s:["umformen","konvertieren","verwandeln"],ar:"يُحوِّل إلى",en:"to convert into"},
+zf:{l:"zusammenfassen",t:"Trennbares Verb",e:"das Wichtigste kurz sagen oder in eine kleinere Form bringen",s:["bündeln","komprimieren","resümieren"],ar:"يُلخِّص",en:"to summarize"},
+gr:{l:"zugreifen auf (+ Akkusativ)",t:"Trennbares Verb + Präposition",e:"etwas benutzen oder lesen, das an einer anderen Stelle liegt",s:["abrufen","nutzen","verwenden"],ar:"يصل إلى، يستخدم",en:"to access"},
+fl:{l:"festlegen",t:"Trennbares Verb",e:"bestimmen, wie etwas sein soll",s:["bestimmen","definieren","vorgeben"],ar:"يُحدِّد",en:"to determine, to specify"},
+zk:{l:"zurechtkommen mit (+ Dativ)",t:"Trennbares Verb + Präposition",e:"mit etwas Schwierigem gut umgehen können",s:["klarkommen mit (ugs.)","bewältigen","meistern"],ar:"يتعامل بنجاح مع",en:"to cope with"}},
+quiz:[{g:"Verständnis",q:"Was ist ein Log-Mel-Spektrogramm?",o:["eine Art Bild der Frequenzen über die Zeit","eine Liste der erkannten Wörter","ein Teil des Decoders"],a:0,w:"Es zeigt, welche Frequenzen wann wie stark vorkommen."},
+{g:"Verständnis",q:"Woher weiß Whisper, ob es transkribieren oder übersetzen soll?",o:["durch spezielle Tokens am Anfang","durch die Länge der Aufnahme","durch den Encoder"],a:0,w:"Spezielle Tokens legen die Aufgabe fest."},
+{g:"Passiv",q:"Das Audiosignal ___ in Abschnitte zerlegt.",o:["wird","werden","hat"],a:0,w:"Vorgangspassiv: werden + Partizip II."},
+{g:"Trennbare Verben",q:"Der Decoder ___ auf die Vektoren ___.",o:["greift … zu","zugreift … (nichts)","greift … auf"],a:0,w:"zugreifen auf: „zu“ ist die Vorsilbe und steht am Ende, „auf“ ist die Präposition."},
+{g:"Präpositionen",q:"Whisper basiert ___ einer Transformer-Architektur.",o:["auf","an","in"],a:0,w:"basieren auf + Dativ."},
+{g:"Feste Verbindungen",q:"Whisper kommt gut mit Akzenten ___.",o:["zurecht","zusammen","heraus"],a:0,w:"mit etwas zurechtkommen = gut damit umgehen können."}]},
+
+{id:"ki-diffusion",track:"ki",level:"B2",title:"Stable Diffusion: Wie aus Rauschen ein Bild wird",
+paras:["Diffusionsmodelle lernen etwas Ungewöhnliches: Sie lernen, Rauschen aus Bildern zu entfernen. Beim Training [[hf|fügt]] man einem Bild Schritt für Schritt zufälliges Rauschen [[hf|hinzu]], bis nur noch Pixelchaos [[ub|übrig bleibt]]. Das Modell soll dann für jeden Schritt [[vs|vorhersagen]], [[iq|welches]] Rauschen hinzugefügt [[iq|wurde]].",
+"Stable Diffusion arbeitet dabei [[ns|nicht]] direkt mit Pixeln, [[ns|sondern]] in einem komprimierten, sogenannten latenten Raum. Ein Autoencoder verkleinert das Bild zuerst auf eine viel kompaktere Darstellung. Das [[es|spart]] enorm viel Rechenleistung [[es|ein]], denn das Entrauschen [[sf|findet]] in diesem kleinen Raum [[sf|statt]]. Erst ganz am Ende [[uw|wandelt]] der Decoder das Ergebnis wieder in ein Bild [[uw|um]].",
+"[[dm|Damit]] das Bild zum Text [[dm|passt]], [[dm|wird]] der Prompt von einem Text-Encoder in Vektoren übersetzt. Über Cross-Attention [[ef|fließen]] diese Informationen in jeden Entrauschungsschritt [[ef|ein]]. Bei der Bilderzeugung [[av|geht]] das Modell also [[av|von]] reinem Rauschen [[av|aus]] und entfernt es in vielen kleinen Schritten, bis ein Bild entsteht, das zur Beschreibung passt. In den ersten Versionen übernahm ein U-Net diese Aufgabe; neuere Versionen [[sa|setzen]] stattdessen [[sa|auf]] einen Transformer."],
+gloss:{hf:{l:"hinzufügen (jemandem/etwas etwas)",t:"Trennbares Verb",e:"etwas zu etwas anderem dazugeben",s:["ergänzen","dazugeben","beimischen"],ar:"يُضيف",en:"to add"},
+ub:{l:"übrig bleiben",t:"Feste Verbindung",e:"am Ende noch da sein, wenn das andere weg ist",s:["zurückbleiben","verbleiben"],ar:"يتبقّى",en:"to be left over"},
+vs:{l:"vorhersagen",t:"Trennbares Verb",e:"sagen, was passieren wird oder was richtig ist, bevor man es sicher weiß",s:["prognostizieren","schätzen","voraussagen"],ar:"يتنبّأ",en:"to predict"},
+es:{l:"einsparen",t:"Trennbares Verb",e:"weniger von etwas brauchen",s:["sparen","reduzieren","verringern"],ar:"يوفِّر",en:"to save (resources)"},
+sf:{l:"stattfinden",t:"Trennbares Verb",e:"passieren, geschehen (an einem Ort oder zu einer Zeit)",s:["passieren","ablaufen","vor sich gehen"],ar:"يحدث، يجري",en:"to take place"},
+uw:{l:"umwandeln in (+ Akkusativ)",t:"Trennbares Verb",e:"etwas in eine andere Form bringen",s:["umformen","konvertieren","verwandeln"],ar:"يُحوِّل إلى",en:"to convert into"},
+ef:{l:"einfließen in (+ Akkusativ)",t:"Trennbares Verb",e:"Hier: Teil von etwas werden und es beeinflussen",s:["eingehen in","berücksichtigt werden"],ar:"يدخل في، يُؤثِّر في",en:"to feed into"},
+av:{l:"ausgehen von (+ Dativ)",t:"Trennbares Verb + Präposition",e:"mit etwas beginnen; etwas als Startpunkt nehmen",s:["beginnen mit","starten bei"],ar:"ينطلق من",en:"to start from"},
+sa:{l:"setzen auf (+ Akkusativ)",t:"Verb + Präposition",e:"etwas wählen, weil man glaubt, dass es gut funktioniert",s:["vertrauen auf","sich verlassen auf","bevorzugen"],ar:"يعتمد على، يراهن على",en:"to rely on, to bet on"}},
+quiz:[{g:"Verständnis",q:"Was lernt das Modell beim Training?",o:["vorherzusagen, welches Rauschen hinzugefügt wurde","Bilder zu komprimieren","Texte zu übersetzen"],a:0,w:"Es soll für jeden Schritt das Rauschen vorhersagen."},
+{g:"Verständnis",q:"Warum arbeitet Stable Diffusion im latenten Raum?",o:["Weil es viel Rechenleistung spart.","Weil Pixel zu bunt sind.","Weil der Text-Encoder es verlangt."],a:0,w:"Der latente Raum ist viel kleiner, das spart Rechenleistung."},
+{g:"Trennbare Verben",q:"Das Entrauschen ___ im latenten Raum ___.",o:["findet … statt","stattfindet … (nichts)","findet … aus"],a:0,w:"stattfinden: „statt“ steht im Hauptsatz am Ende."},
+{g:"Kasus",q:"Man fügt ___ Bild Rauschen hinzu.",o:["dem","das","den"],a:0,w:"hinzufügen: einer Sache (Dativ) etwas (Akkusativ). Das Bild → dem Bild."},
+{g:"Verbposition",q:"Welcher Nebensatz ist richtig?",o:["…, damit das Bild zum Text passt.","…, damit passt das Bild zum Text.","…, damit das Bild passt zum Text."],a:0,w:"Im Nebensatz steht das Verb am Ende."},
+{g:"Feste Verbindungen",q:"Neuere Versionen setzen ___ einen Transformer.",o:["auf","an","für"],a:0,w:"setzen auf + Akkusativ = sich für etwas entscheiden, weil man ihm vertraut."}]},
+
+{id:"alltag-anmeldung",track:"alltag",level:"B1",title:"Die Anmeldung: der erste Termin beim Amt",
+paras:["[[wer|Wer]] in Deutschland eine Wohnung [[bz|bezieht]], [[wer|muss]] sich innerhalb von zwei Wochen beim Bürgeramt anmelden. Für viele Neuankömmlinge ist das der erste Kontakt mit einer deutschen Behörde. In großen Städten sind Termine oft knapp, deshalb [[ls|lohnt]] es [[ls|sich]], früh online nach freien Terminen zu suchen.",
+"Zum Termin [[mb|bringt]] man seinen Pass oder Personalausweis [[mb|mit]] und außerdem die [[wg|Wohnungsgeberbestätigung]]. Dieses Formular [[af|füllt]] der Vermieter [[af|aus]]; es bestätigt, [[ds|dass]] man tatsächlich dort [[ds|wohnt]]. Ohne diese Bestätigung kann die Anmeldung nicht [[as|abgeschlossen]] werden. Ein Mietvertrag allein reicht nicht.",
+"Nach der Anmeldung bekommt man die Meldebescheinigung. Sie wird später immer wieder verlangt, zum Beispiel [[wn|wenn]] man ein Bankkonto [[wn|eröffnet]]. Einige Wochen danach [[et|trifft]] außerdem per Post die steuerliche Identifikationsnummer [[et|ein]], [[rs|die]] der Arbeitgeber für die Lohnabrechnung [[rs|braucht]]. Wer innerhalb Deutschlands umzieht, meldet sich einfach an der neuen Adresse an. [[gg|Gleiches gilt]] aber nicht für den Umzug ins Ausland: Dann [[am|meldet]] man sich [[am|ab]]."],
+gloss:{bz:{l:"eine Wohnung beziehen",t:"Feste Verbindung",e:"in eine Wohnung einziehen und dort anfangen zu wohnen",s:["einziehen in"],ar:"يسكن في شقة جديدة",en:"to move into a flat"},
+ls:{l:"sich lohnen",t:"Reflexives Verb",e:"Es ist gut, das zu tun, weil es einen Vorteil bringt.",s:["sich auszahlen","sich rentieren","sinnvoll sein"],ar:"يستحق العناء",en:"to be worth it"},
+mb:{l:"mitbringen",t:"Trennbares Verb",e:"etwas mit sich nehmen, wenn man irgendwohin geht",s:["dabeihaben","vorlegen"],ar:"يُحضِر معه",en:"to bring along"},
+wg:{l:"die Wohnungsgeberbestätigung",t:"Nomen",e:"ein Formular vom Vermieter, das zeigt: Diese Person wohnt hier.",s:["die Vermieterbescheinigung","die Einzugsbestätigung"],ar:"إقرار المؤجِّر بالسكن",en:"landlord's confirmation of residence"},
+af:{l:"ausfüllen",t:"Trennbares Verb",e:"in ein Formular die nötigen Informationen schreiben",s:["vervollständigen","Angaben eintragen"],ar:"يملأ (استمارة)",en:"to fill in"},
+as:{l:"abschließen",t:"Trennbares Verb",e:"Hier: etwas zu Ende bringen, fertig machen",s:["beenden","erledigen","fertigstellen"],ar:"يُنهي، يُتمّ",en:"to complete"},
+et:{l:"eintreffen",t:"Trennbares Verb",e:"ankommen (eher formell, für Post oder Personen)",s:["ankommen","eingehen","zugestellt werden"],ar:"يصل",en:"to arrive"},
+gg:{l:"Gleiches gilt für …",t:"Feste Verbindung",e:"Die Regel ist auch für diese Sache richtig.",s:["Dasselbe trifft zu auf …","Das betrifft auch …"],ar:"الأمر نفسه ينطبق على …",en:"the same applies to …"},
+am:{l:"sich abmelden",t:"Trennbares Verb",e:"dem Amt sagen, dass man nicht mehr an dieser Adresse wohnt",s:["sich austragen","den Wohnsitz aufgeben"],ar:"يلغي تسجيل السكن",en:"to deregister"}},
+quiz:[{g:"Verständnis",q:"Wer füllt die Wohnungsgeberbestätigung aus?",o:["der Vermieter","das Bürgeramt","der Arbeitgeber"],a:0,w:"Der Vermieter bestätigt damit, dass man dort wohnt."},
+{g:"Verständnis",q:"Was kommt einige Wochen nach der Anmeldung per Post?",o:["die Steuer-ID","der Mietvertrag","die Meldebescheinigung"],a:0,w:"Die steuerliche Identifikationsnummer trifft per Post ein."},
+{g:"Trennbare Verben",q:"Zum Termin ___ man den Pass ___.",o:["bringt … mit","mitbringt … (nichts)","bringt … an"],a:0,w:"mitbringen: „mit“ steht am Satzende."},
+{g:"Passiv",q:"Ohne Bestätigung kann die Anmeldung nicht ___ werden.",o:["abgeschlossen","abschließen","abschloss"],a:0,w:"Passiv mit Modalverb: kann + Partizip II + werden."},
+{g:"Feste Verbindungen",q:"Es ___ sich, früh nach Terminen zu suchen.",o:["lohnt","bezahlt","nützt"],a:0,w:"es lohnt sich = es bringt einen Vorteil."},
+{g:"Präpositionen",q:"Man muss sich ___ zwei Wochen anmelden.",o:["innerhalb von","während","seit"],a:0,w:"innerhalb von + Dativ: in dieser Zeit, nicht später."}]},
+
+{id:"alltag-nebenkosten",track:"alltag",level:"B2",title:"Post vom Vermieter: die Nebenkostenabrechnung",
+paras:["Zusätzlich zur Kaltmiete zahlen Mieter jeden Monat eine Vorauszahlung für Nebenkosten, etwa für Wasser, Müllabfuhr oder Hausreinigung; oft gehören auch die Heizkosten dazu. Einmal im Jahr [[ar|rechnet]] der Vermieter [[ar|ab]], [[wv|wie viel]] tatsächlich [[an|angefallen]] [[wv|ist]]. Das Ergebnis ist die Nebenkostenabrechnung.",
+"[[hb|Hat]] man im Laufe des Jahres zu viel [[hb|bezahlt]], [[hb|bekommt]] man ein Guthaben zurück. Hat man zu wenig bezahlt, muss man den Rest [[nz|nachzahlen]]. Gerade nach einem kalten Winter kann eine Nachzahlung ziemlich hoch [[af|ausfallen]]. Viele Vermieter erhöhen dann gleichzeitig die monatliche Vorauszahlung.",
+"Die Abrechnung muss spätestens zwölf Monate nach dem Ende des Abrechnungszeitraums beim Mieter [[eg|eingehen]]. Kommt sie zu spät, muss man in der Regel nichts nachzahlen. Als Mieter darf man außerdem die Belege [[es|einsehen]]. [[wn|Wenn]] einem etwas merkwürdig [[vk|vorkommt]], [[wn|sollte]] man schriftlich [[we|Widerspruch einlegen]]; dafür hat man ebenfalls zwölf Monate Zeit. [[iz|Im Zweifel]] [[wh|hilft]] ein Mieterverein [[wh|weiter]]."],
+gloss:{ar:{l:"abrechnen",t:"Trennbares Verb",e:"am Ende genau ausrechnen, wie viel jemand zahlen muss",s:["berechnen","eine Rechnung erstellen","bilanzieren"],ar:"يُجري التسوية الحسابية",en:"to settle accounts, to bill"},
+an:{l:"anfallen",t:"Trennbares Verb",e:"Hier: Kosten entstehen",s:["entstehen","sich ergeben"],ar:"تنشأ (تكاليف)",en:"to be incurred"},
+nz:{l:"nachzahlen",t:"Trennbares Verb",e:"später noch Geld zahlen, weil es vorher zu wenig war",s:["nachträglich zahlen","begleichen"],ar:"يدفع الفرق لاحقًا",en:"to pay the difference"},
+af:{l:"hoch / niedrig ausfallen",t:"Trennbares Verb",e:"ein bestimmtes Ergebnis haben (hier: eine hohe Summe)",s:["sich ergeben","betragen"],ar:"يأتي (مرتفعًا/منخفضًا)",en:"to turn out (high/low)"},
+eg:{l:"eingehen bei (+ Dativ)",t:"Trennbares Verb",e:"Hier: ankommen (Post, Geld, Briefe)",s:["ankommen","zugehen","eintreffen"],ar:"يصل إلى",en:"to be received"},
+es:{l:"einsehen",t:"Trennbares Verb",e:"Hier: Dokumente ansehen und prüfen dürfen",s:["prüfen","Einblick nehmen in","durchsehen"],ar:"يطّلع على",en:"to inspect"},
+vk:{l:"jemandem vorkommen",t:"Trennbares Verb",e:"Man hat den Eindruck, dass etwas so ist.",s:["erscheinen","wirken","scheinen"],ar:"يبدو له",en:"to seem to someone"},
+we:{l:"Widerspruch einlegen (gegen + Akk.)",t:"Feste Verbindung",e:"offiziell sagen, dass man mit einer Entscheidung nicht einverstanden ist",s:["widersprechen","Einspruch erheben","beanstanden"],ar:"يعترض رسميًا",en:"to file an objection"},
+iz:{l:"im Zweifel",t:"Feste Verbindung",e:"wenn man nicht sicher ist",s:["im Zweifelsfall","wenn unklar"],ar:"عند الشك",en:"when in doubt"},
+wh:{l:"weiterhelfen",t:"Trennbares Verb",e:"jemandem bei einem Problem helfen, damit er weiterkommt",s:["unterstützen","beraten","helfen"],ar:"يساعد (على حل المشكلة)",en:"to help out"}},
+quiz:[{g:"Verständnis",q:"Was passiert, wenn man zu viel vorausgezahlt hat?",o:["Man bekommt ein Guthaben zurück.","Die Miete sinkt automatisch.","Man muss nachzahlen."],a:0,w:"Zu viel bezahlt → Guthaben."},
+{g:"Verständnis",q:"Die Abrechnung kommt 15 Monate nach Ende des Zeitraums. Was gilt meistens?",o:["Man muss nichts nachzahlen.","Man muss doppelt zahlen.","Man muss sofort ausziehen."],a:0,w:"Kommt sie zu spät, muss man in der Regel nichts nachzahlen."},
+{g:"Verbposition",q:"___ sie zu spät, muss man nichts nachzahlen.",o:["Kommt","Wenn kommt","Sie kommt"],a:0,w:"Bedingungssatz ohne „wenn“: Das Verb steht am Anfang."},
+{g:"Kasus",q:"Wenn ___ etwas merkwürdig vorkommt …",o:["einem","einen","eines"],a:0,w:"jemandem vorkommen: Dativ. „man“ im Dativ heißt „einem“."},
+{g:"Feste Verbindungen",q:"Man sollte schriftlich Widerspruch ___.",o:["einlegen","machen","geben"],a:0,w:"Widerspruch einlegen ist die feste Verbindung."},
+{g:"Trennbare Verben",q:"Der Vermieter ___ einmal im Jahr ___.",o:["rechnet … ab","abrechnet … (nichts)","rechnet … an"],a:0,w:"abrechnen: „ab“ steht am Satzende. „Anrechnen“ bedeutet etwas anderes."}]},
+
+{id:"alltag-krank",track:"alltag",level:"B2",title:"Krank am Montag: Was Arbeitnehmer tun müssen",
+paras:["[[wer|Wer]] krank ist und nicht arbeiten [[wer|kann]], [[wer|muss]] dem Arbeitgeber sofort [[bg|Bescheid geben]], am besten noch vor Arbeitsbeginn. Ein kurzer Anruf oder eine Nachricht genügt. Die Diagnose [[ga|geht]] den Arbeitgeber übrigens [[ga|nichts]] [[ga|an]]; man muss nur [[mt|mitteilen]], dass man arbeitsunfähig ist und [[wl|wie lange]] es voraussichtlich [[wl|dauert]].",
+"[[dk|Dauert]] die Krankheit länger als drei Kalendertage, [[dk|braucht]] man eine ärztliche [[au|Arbeitsunfähigkeitsbescheinigung]]. Manche Arbeitgeber verlangen sie schon ab dem ersten Tag; das steht dann meist im Arbeitsvertrag. Seit 2023 schickt die Arztpraxis die Bescheinigung elektronisch an die Krankenkasse, und der Arbeitgeber [[ab|ruft]] sie dort [[ab|ab]]. Den „gelben Schein“ muss man also in der Regel nicht mehr selbst [[er|einreichen]].",
+"Während der Krankheit [[wz|zahlt]] der Arbeitgeber das Gehalt bis zu sechs Wochen [[wz|weiter]]. Danach [[ei|springt]] die Krankenkasse mit dem Krankengeld [[ei|ein]], [[rs|das]] allerdings niedriger [[rs|ist]] als das normale Gehalt. Übrigens darf man das Haus durchaus verlassen, wenn man krankgeschrieben ist, [[sl|solange]] das der Genesung nicht [[sc|schadet]]."],
+gloss:{bg:{l:"(jemandem) Bescheid geben",t:"Feste Verbindung",e:"jemanden über etwas informieren",s:["informieren","benachrichtigen","melden"],ar:"يُبلِغ، يُعلِم",en:"to let someone know"},
+ga:{l:"etwas geht jemanden nichts an",t:"Redewendung",e:"Das ist nicht seine Sache; er hat kein Recht, es zu wissen.",s:["das ist nicht seine Sache","das betrifft ihn nicht"],ar:"هذا لا يعنيه",en:"it's none of his business"},
+mt:{l:"mitteilen",t:"Trennbares Verb",e:"jemandem eine Information geben (eher formell)",s:["informieren","melden","sagen"],ar:"يُبلِغ",en:"to inform"},
+au:{l:"die Arbeitsunfähigkeitsbescheinigung (AU)",t:"Nomen",e:"ein Papier vom Arzt: Diese Person kann im Moment nicht arbeiten.",s:["die Krankschreibung","der gelbe Schein (ugs.)"],ar:"شهادة عدم القدرة على العمل",en:"sick note"},
+ab:{l:"abrufen",t:"Trennbares Verb",e:"Daten aus einem System holen",s:["herunterladen","anfordern","einsehen"],ar:"يستدعي، يسترجع (بيانات)",en:"to retrieve"},
+er:{l:"einreichen",t:"Trennbares Verb",e:"ein Dokument offiziell abgeben",s:["abgeben","vorlegen","übermitteln"],ar:"يُقدِّم (مستندًا)",en:"to submit"},
+wz:{l:"weiterzahlen",t:"Trennbares Verb",e:"weiter Geld zahlen, obwohl sich etwas geändert hat",s:["fortzahlen","weiterhin zahlen"],ar:"يستمر في الدفع",en:"to continue paying"},
+ei:{l:"einspringen",t:"Trennbares Verb",e:"helfen oder eine Aufgabe übernehmen, wenn jemand anders es nicht mehr tut",s:["übernehmen","aushelfen","vertreten"],ar:"يتولّى بدلًا من غيره",en:"to step in"},
+sc:{l:"schaden (+ Dativ)",t:"Verb mit Dativ",e:"schlecht für etwas oder jemanden sein",s:["beeinträchtigen","verschlechtern","gefährden"],ar:"يضرّ بـ",en:"to harm"}},
+quiz:[{g:"Verständnis",q:"Muss man dem Arbeitgeber die Diagnose sagen?",o:["Nein, das geht ihn nichts an.","Ja, immer.","Nur ab dem dritten Tag."],a:0,w:"Man muss nur sagen, dass und wie lange man arbeitsunfähig ist."},
+{g:"Verständnis",q:"Wer zahlt nach sechs Wochen Krankheit?",o:["die Krankenkasse","der Arbeitgeber","die Arztpraxis"],a:0,w:"Danach springt die Krankenkasse mit Krankengeld ein."},
+{g:"Feste Verbindungen",q:"Ich muss meiner Chefin ___ geben.",o:["Bescheid","Hinweis","Wissen"],a:0,w:"jemandem Bescheid geben = jemanden informieren."},
+{g:"Kasus",q:"Das schadet ___ Genesung.",o:["der","die","den"],a:0,w:"schaden + Dativ. Die Genesung → der Genesung."},
+{g:"Trennbare Verben",q:"Der Arbeitgeber ___ die Bescheinigung bei der Krankenkasse ___.",o:["ruft … ab","abruft … (nichts)","ruft … an"],a:0,w:"abrufen = Daten holen. „Anrufen“ heißt telefonieren."},
+{g:"Relativsätze",q:"das Krankengeld, ___ niedriger ist als das Gehalt",o:["das","der","dem"],a:0,w:"das Krankengeld (neutral, Nominativ) → das."}]}
+];
+(function(){const shuffle=q=>{const idx=q.o.map((_,i)=>i);for(let i=idx.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}q.a=idx.indexOf(q.a);q.o=idx.map(i=>q.o[i]);return q};
+const norm=t=>{Object.keys(t.gloss||{}).forEach(k=>{const v=t.gloss[k];if(Array.isArray(v))t.gloss[k]={l:v[0],t:v[1],e:v[2],s:v[3]?v[3].split(";"):[],ar:v[4],en:v[5]}});t.quiz=(t.quiz||[]).map(q=>shuffle(Array.isArray(q)?{g:q[0],q:q[1],o:q[2].slice(),a:q[3],w:q[4]||""}:{...q,o:q.o.slice()}));return t};
+const EX=window.EXTRA_GLOSS||{};TEXTS.forEach(t=>{if(EX[t.id])Object.assign(t.gloss,EX[t.id]);norm(t)});
+(window.MORE_TEXTS||[]).forEach(t=>TEXTS.push(norm(t)));(window.MORE_TEXTS2||[]).forEach(t=>TEXTS.push(norm(t)));
+const FX=window.EXTRA_FIG||{},VB=window.VOCAB||{};TEXTS.forEach(t=>{if(FX[t.id])t.fig=FX[t.id];const v={};(VB[t.id]||[]).forEach(s=>{const p=s.split("|");v[p[0]]={l:p[1],ar:p[2],en:p[3]}});t.vocab=v})})();
+const SUGG0={ki:["Mixture of Experts","Vision Transformer","RLHF","Quantisierung","RAG mit Vektordatenbanken","Graph Neural Networks","CNNs für Bilderkennung","Knowledge Distillation","Speculative Decoding","Reinforcement Learning"],
+alltag:["Krankenkasse wählen","Handyvertrag kündigen","Mülltrennung im Haus","Mahnung bekommen","Elternabend in der Kita","Führerschein umschreiben","Kontoeröffnung","Rundfunkbeitrag","WG-Casting","Steuererklärung mit ELSTER","Termin bei der Ausländerbehörde","Kündigungsfrist im Mietvertrag"]};
+const SUGG={ki:[],alltag:[]};
+const TAGS=["Kasus","Präpositionen","Verbposition","Trennbare Verben","Passiv","Relativsätze","Konjunktiv II","Adjektivendungen","Feste Verbindungen","Wortschatz"];
+
+/* ---------- state ---------- */
+const LS="deutschLesen.v1";
+let S={words:{},prog:{},tags:{},gen:{},look:{},u:0};
+try{const v=JSON.parse(localStorage.getItem(LS)||"null");if(v)Object.assign(S,v)}catch(e){}
+let col=null,sample=null,tts=null,saveT=null,chain=Promise.resolve();
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+function save(){S.u=Date.now();saveLocal();if(!col)return;clearTimeout(saveT);saveT=setTimeout(push,1500)}
+function push(){if(!col)return;const body={prog:S.prog,last:S.last,u:S.u};chain=chain.then(()=>col.doc("state").set(body)).catch(e=>{if(e&&e.code==="quota_exceeded")setSync("Speicher voll. Lösche alte Wörter.")})}
+function setSync(t){document.getElementById("sync").textContent=t}
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+const allTexts=()=>TEXTS.concat(Object.values(S.gen).sort((a,b)=>(b.at||0)-(a.at||0)));
+const getText=id=>TEXTS.find(t=>t.id===id)||S.gen[id];
+
+/* ---------- library ---------- */
+const isRead=t=>{const p=S.prog[t.id];return!!(p&&(p.read||p.best!=null))};
+function card(t){const p=S.prog[t.id],done=isPassed(t),rd=isRead(t),n=qTotal(t);
+const meta=done?`<span class="chip c-ok">✓ Bestanden</span><span>${p.best}/${n}</span>`:rd?`<span class="chip c-read">Gelesen</span>${p.best!=null?`<span>Prüfung: ${p.best}/${n}</span>`:""}`:"";
+return `<a class="tcard${done?" done":rd?" read":""}" href="#lesen-${esc(t.id)}" style="text-decoration:none;color:inherit"><h3 lang="de">${esc(t.title)}</h3><div class="meta">${meta}</div></a>`}
+function topicCard(name,track){return `<button class="tcard" data-topic="${esc(name)}" data-track="${track}"><h3 lang="de">${esc(name)}</h3><div class="meta"><span class="chip" style="background:var(--fix-bg);color:var(--fix)">Neu</span><span>Claude schreibt den Text</span></div></button>`}
+function doneTopics(){return new Set(Object.values(S.gen).map(t=>t.topic))}
+function renderLib(){const L=allTexts(),dn=doneTopics();
+const lt=S.last&&getText(S.last),ct=$("cont");ct.hidden=!lt||isPassed(lt);
+if(!ct.hidden)ct.innerHTML=`<span>Weiterlesen: <b lang="de">${esc(lt.title)}</b></span><a class="btn pri" href="#lesen-${esc(lt.id)}" style="text-decoration:none">Öffnen</a>`;
+["ki","alltag"].forEach(tr=>{const T=L.filter(t=>(t.track==="ki")===(tr==="ki")),fresh=T.filter(t=>!isRead(t)&&!isPassed(t)),rd=T.filter(t=>isRead(t)&&!isPassed(t)),done=T.filter(isPassed);
+$("cnt-"+tr).textContent=`${rd.length+done.length}/${T.length} gelesen · ${done.length} bestanden`;
+$("shelf-"+tr).innerHTML=fresh.concat(rd,done).map(card).join("")+SUGG[tr].filter(s=>!dn.has(s)).map(s=>topicCard(s,tr)).join("")})}
+document.querySelector("#v-lib").addEventListener("click",e=>{const b=e.target.closest("[data-topic]");if(b)generate(b.dataset.topic,b.dataset.track,b)});
+$("rand").onclick=()=>{const dn=doneTopics();const pool=[];["ki","alltag"].forEach(tr=>SUGG[tr].forEach(s=>{if(!dn.has(s))pool.push([s,tr])}));
+if(!pool.length){const L=allTexts();const un=L.filter(t=>!isPassed(t));const P=un.length?un:L;let t=P[Math.floor(Math.random()*P.length)];if(cur&&P.length>1&&t.id===cur.id)t=P.find(x=>x.id!==cur.id);location.hash="#lesen-"+t.id;return}
+const [s,tr]=pool[Math.floor(Math.random()*pool.length)];if(location.hash!=="#bibliothek"&&location.hash!==""){location.hash="#bibliothek"}generate(s,tr)};
+
+/* ---------- reader ---------- */
+let cur=null;
+function glossClass(t){t=t||"";if(/Satzbau|Passiv/.test(t))return"ord";if(/Trennbar/.test(t))return"sep";if(/Verbindung|Redewendung|Präposition|Reflexiv|Dativ/.test(t))return"fix";return"w"}
+function renderText(t){let html="";
+t.paras.forEach((para,pi)=>{let si=0;html+=`<p data-p="${pi}"><span class="sent" data-s="${pi}-0">`;
+const re=/\[\[([\w-]+)\|([^\]]+)\]\]/g;let last=0,m;const segs=[];
+while((m=re.exec(para))){if(m.index>last)segs.push({x:para.slice(last,m.index)});segs.push({k:m[1],x:m[2]});last=re.lastIndex}
+if(last<para.length)segs.push({x:para.slice(last)});
+segs.forEach(sg=>{const g=sg.k&&t.gloss&&t.gloss[sg.k];
+if(g){html+=`<span class="g ${glossClass(g.t)}" data-k="${esc(sg.k)}" tabindex="0" role="button">${esc(sg.x)}</span>`;return}
+sg.x.split(/([A-Za-zÄÖÜäöüß0-9][A-Za-zÄÖÜäöüß0-9\-]*)/).forEach((pc,i)=>{if(!pc)return;
+if(i%2){html+=`<span class="t${t.vocab&&t.vocab[pc]?" v":""}" tabindex="0" role="button">${esc(pc)}</span>`}
+else{html+=esc(pc);if(/[.!?;:][»“"]?\s/.test(pc)){si++;html+=`</span><span class="sent" data-s="${pi}-${si}">`}}})});
+html+="</span></p>";if(t.fig&&t.fig.after===pi+1)html+=`<figure class="fig">${t.fig.svg}<figcaption lang="de">${esc(t.fig.cap)}</figcaption></figure>`});
+$("r-text").innerHTML=html}
+function openText(id){const t=getText(id);if(!t){location.hash="#bibliothek";return}cur=t;stopAudio();
+$("r-title").textContent=t.title;$("r-track").textContent=t.track==="ki"?"KI & Technik":"Alltag";
+renderText(t);closePanel();renderExam(t);showDone(t);if(S.last!==t.id){S.last=t.id;save()}window.scrollTo(0,0)}
+$("mark-read").onclick=()=>{if(!cur)return;const p=S.prog[cur.id]||{};if(p.read&&!p.best&&p.best!==0){delete p.read}else p.read=Date.now();p.at=Date.now();S.prog[cur.id]=p;save();showDone(cur)};
+$("back").onclick=()=>{location.hash="#bibliothek"};
+
+function clearMarks(){document.querySelectorAll("#r-text .on,#r-text .rel,#r-text .picked").forEach(e=>e.classList.remove("on","rel","picked"))}
+function onTap(el){if(!el)return;clearMarks();
+const sent=el.closest(".sent");const ctx=sent?sent.textContent.trim():"";
+if(el.classList.contains("g")){const k=el.dataset.k;document.querySelectorAll(`#r-text .g[data-k="${k}"]`).forEach(e=>e.classList.add("on"));
+showEntry(cur.gloss[k]);return}
+el.classList.add("picked");const vb=cur.vocab&&cur.vocab[el.textContent];if(vb){showQuick(vb,el.textContent,ctx,sent,el);return}lookup(el.textContent,ctx,sent,el)}
+function showQuick(v,word,ctx,sent,el){panel.classList.remove("empty");panel.dataset.kind="w";
+panel.innerHTML=`<div class="p-head"><h3 lang="de">${esc(v.l)}</h3><button class="icon-btn" id="p-say" aria-label="Aussprache anhören">🔊</button><button class="p-x" id="p-x" aria-label="Schließen">×</button></div><div class="tr"><div class="lab">العربية</div><div class="ar" lang="ar">${esc(v.ar)}</div><div class="lab">English</div><div class="en" lang="en">${esc(v.en)}</div></div>${sample?`<div style="margin-top:14px"><button class="btn" id="p-more">Auf Deutsch erklären</button></div>`:""}`;
+$("p-x").onclick=closePanel;$("p-say").onclick=()=>say(v.l.replace(/\(.*?\)/g,""));const m=$("p-more");if(m)m.onclick=()=>lookup(word,ctx,sent,el)}
+$("r-text").addEventListener("click",e=>{if(selText().includes(" "))return;onTap(e.target.closest(".t,.g"))});
+/* selecting text: phrase card with audio, copy, and the marked words inside the selection */
+function selText(){const s=getSelection();if(!s||s.isCollapsed||!s.rangeCount)return"";const r=$("r-text");if(!r.contains(s.anchorNode)||!r.contains(s.focusNode))return"";return s.toString().replace(/\s+/g," ").trim()}
+function onSelect(){const x=selText();if(!x.includes(" "))return;const s=getSelection(),rg=s.getRangeAt(0),seen=new Set(),items=[];
+document.querySelectorAll("#r-text .g,#r-text .t.v").forEach(el=>{if(!rg.intersectsNode(el))return;
+const e=el.classList.contains("g")?cur.gloss[el.dataset.k]:cur.vocab[el.textContent];if(!e||seen.has(e.l))return;seen.add(e.l);items.push(e)});
+const an=s.anchorNode&&(s.anchorNode.nodeType===1?s.anchorNode:s.anchorNode.parentElement),sent=an&&an.closest(".sent"),ctx=sent?sent.textContent.trim():x;
+panel.classList.remove("empty");panel.dataset.kind="w";
+panel.innerHTML=`<div class="p-head"><h3 lang="de">${esc(x.length>160?x.slice(0,160)+"…":x)}</h3><button class="icon-btn" id="p-say" aria-label="Vorlesen">🔊</button><button class="p-x" id="p-x" aria-label="Schließen">×</button></div>
+${items.length?`<ul class="sl">${items.map(e=>`<li><b lang="de">${esc(e.l)}</b><div class="ar" lang="ar">${esc(e.ar)}</div><div class="small" lang="en">${esc(e.en)}</div></li>`).join("")}</ul>`:""}
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn" id="p-copy">Kopieren</button>${sample?`<button class="btn" id="p-more">Erklären</button>`:""}</div>`;
+$("p-x").onclick=closePanel;$("p-say").onclick=()=>say(x);
+$("p-copy").onclick=()=>{try{navigator.clipboard.writeText(x).then(()=>{$("p-copy").textContent="Kopiert"},()=>{})}catch(e){}};
+const m=$("p-more");if(m)m.onclick=()=>lookup(x,ctx,sent,null)}
+let selT=null;$("r-text").addEventListener("mouseup",()=>setTimeout(onSelect,0));
+document.addEventListener("selectionchange",()=>{clearTimeout(selT);selT=setTimeout(()=>{if(matchMedia("(pointer:coarse)").matches)onSelect()},500)});
+$("r-text").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches(".t,.g")){e.preventDefault();onTap(e.target)}});
+
+const panel=$("panel");
+function closePanel(){panel.classList.add("empty");panel.innerHTML=`<p class="small" style="margin:0">Wort antippen oder Text markieren.</p>`;clearMarks()}
+function showEntry(e,note){panel.classList.remove("empty");panel.dataset.kind=glossClass(e.t);
+panel.innerHTML=`<div class="p-head"><h3 lang="de">${esc(e.l)}</h3><button class="icon-btn" id="p-say" aria-label="Aussprache anhören">🔊</button><button class="p-x" id="p-x" aria-label="Schließen">×</button></div>
+<span class="chip">${esc(e.t||"")}</span>
+<div class="lab">Einfach erklärt</div><div class="expl" lang="de">${esc(e.e)}</div>
+${e.s&&e.s.length?`<div class="lab">Synonyme</div><div class="syn" lang="de">${e.s.map(x=>`<span>${esc(x)}</span>`).join("")}</div>`:""}
+${e.n?`<div class="lab">Grammatik</div><div lang="de" style="font-size:15px">${esc(e.n)}</div>`:""}
+<div id="p-tr" style="margin-top:14px"><button class="btn" id="p-trb">Übersetzung zeigen</button></div>
+<div class="small" style="margin-top:12px">${note?esc(note):""}</div>`;
+$("p-x").onclick=closePanel;$("p-say").onclick=()=>say(e.l.replace(/\(.*?\)/g,""));
+$("p-trb").onclick=()=>{const b=$("p-tr");b.className="tr";b.innerHTML=`<div class="lab">العربية</div><div class="ar" lang="ar">${esc(e.ar)}</div><div class="lab">English</div><div class="en" lang="en">${esc(e.en)}</div>`};}
+function panelMsg(word,msg){panel.classList.remove("empty");panel.dataset.kind="w";panel.innerHTML=`<div class="p-head"><h3 lang="de">${esc(word)}</h3><button class="icon-btn" id="p-say" aria-label="Aussprache anhören">🔊</button><button class="p-x" id="p-x" aria-label="Schließen">×</button></div><p class="small">${esc(msg)}</p>`;$("p-x").onclick=closePanel;$("p-say").onclick=()=>say(word)}
+
+const keyOf=e=>String(e.l||"").toLowerCase().replace(/\s+/g," ").trim().slice(0,120);
+let lookAbort=null;
+async function lookup(word,ctx,sentEl,el){const ck=(word+"|"+ctx).toLowerCase().slice(0,300);
+if(S.look[ck]){applyLook(S.look[ck],word,ctx,sentEl,el);return}
+if(!sample){panelMsg(word,sample===false?"Keine Erklärung offline. Markierte und unterstrichene Wörter gehen immer.":"Lädt noch – gleich noch einmal tippen.");return}
+panelMsg(word,"Sucht …");
+if(lookAbort)lookAbort.abort();lookAbort=new AbortController();
+const prompt=`Du hilfst einer Person, die Deutsch lernt (Muttersprache Arabisch, spricht gut Englisch).
+Wort: "${word}"
+Satz: "${ctx}"
+Erkläre das Wort GENAU in der Bedeutung, die es in diesem Satz hat. Antworte nur mit JSON:
+{"l": Grundform als Wörterbuch-Eintrag (Nomen mit Artikel und Plural, z. B. "die Aufgabe, die Aufgaben"; Verben im Infinitiv mit Präposition und Kasus, z. B. "anpassen an (+ Akkusativ)"; wenn das Wort Teil einer festen Verbindung ist, die ganze Verbindung),
+"t": eine Kategorie aus: "Nomen","Verb","Trennbares Verb","Trennbares Verb + Präposition","Verb + Präposition","Reflexives Verb","Adjektiv","Adverb","Präposition","Konjunktion","Pronomen","Artikel","Feste Verbindung","Redewendung","Fachbegriff",
+"e": einfache Erklärung auf Deutsch in leichten Worten, höchstens 18 Wörter, ohne das Wort selbst,
+"s": 2 bis 4 deutsche Synonyme, die in diesem Satz passen (bei Fachbegriffen ohne Synonym: verwandte Begriffe),
+"ar": arabische Übersetzung (Bedeutung in diesem Satz),
+"en": englische Übersetzung,
+"tog": Liste der anderen Wörter aus GENAU diesem Satz, die grammatisch mit dem Wort zusammengehören (abgetrennte Vorsilbe eines trennbaren Verbs, die Präposition eines Verbs, Teile einer festen Verbindung, das Reflexivpronomen), jeweils genau so geschrieben wie im Satz; leere Liste, wenn nichts dazugehört,
+"n": ein kurzer Grammatik-Hinweis auf einfachem Deutsch, nur wenn er hilft (z. B. Kasus, Verbstellung), sonst ""}`;
+try{const r=await sample.json(prompt,{modelTier:"quick",signal:lookAbort.signal});
+if(!r||!r.l)throw{code:"bad"};
+const e={l:String(r.l),t:String(r.t||""),e:String(r.e||""),s:Array.isArray(r.s)?r.s.map(String).slice(0,5):[],ar:String(r.ar||""),en:String(r.en||""),n:String(r.n||""),tog:Array.isArray(r.tog)?r.tog.map(String).slice(0,6):[]};
+S.look[ck]=e;const ks=Object.keys(S.look);if(ks.length>400)delete S.look[ks[0]];
+applyLook(e,word,ctx,sentEl,el)}
+catch(err){if(err&&err.name==="AbortError")return;
+if(err&&err.code==="not_granted"){sample=false;panelMsg(word,"Die Erklärung für einzelne Wörter ist ausgeschaltet. Die markierten Wörter funktionieren trotzdem.")}
+else if(err&&err.code==="rate_limited")panelMsg(word,"Zu viele Anfragen gerade. Warte kurz und tippe noch einmal.");
+else panelMsg(word,"Das hat nicht geklappt. Tippe noch einmal auf das Wort.")}}
+function applyLook(e,word,ctx,sentEl,el){if(sentEl&&e.tog&&e.tog.length){const want=new Set(e.tog.flatMap(x=>x.toLowerCase().split(/\s+/)));
+sentEl.querySelectorAll(".t").forEach(t=>{if(t!==el&&want.has(t.textContent.toLowerCase()))t.classList.add("rel")})}
+showEntry(e,e.tog&&e.tog.length?"Grün: gehört dazu.":"")}
+
+
+/* ---------- audio ---------- */
+/* Order: Claude voice (inside claude.ai) → recorded mp3 in audio/ (works offline, also where the browser has no voice) → browser voice. */
+let rate=0.85,playing=false,runId=0;
+function plain(p){return p.replace(/\[\[[\w-]+\|([^\]]+)\]\]/g,"$1")}
+function markPara(i){document.querySelectorAll("#r-text p").forEach(p=>p.classList.toggle("reading",String(p.dataset.p)===String(i)))}
+function setPlay(on){playing=on;$("play").textContent=on?"■ Stopp":"▶ Vorlesen";if(!on)markPara(-1)}
+const aud=new Audio();aud.preload="auto";
+function stopAudio(){runId++;try{aud.pause()}catch(e){}if(tts){try{tts.stop()}catch(e){}}if(window.speechSynthesis)try{speechSynthesis.cancel()}catch(e){}setPlay(false)}
+/* file name of a recorded word: FNV-1a hash of the normalised text (same function made the files) */
+const hashOf=t=>{let h=0x811c9dc5;for(const b of new TextEncoder().encode(String(t).replace(/\s+/g," ").trim()))h=Math.imul(h^b,0x01000193)>>>0;return h.toString(16).padStart(8,"0")};
+function playSrc(src){return new Promise((res,rej)=>{aud.onended=()=>res();aud.onerror=()=>rej(0);aud.src=src;aud.playbackRate=rate;aud.play().catch(rej)})}
+async function fileSpeak(t){const my=++runId;
+for(let i=0;i<t.paras.length;i++){if(my!==runId)return true;markPara(i);
+try{await playSrc(`audio/p/${t.id}-${i}.mp3`)}catch(e){if(my!==runId)return true;if(i===0)return false;setPlay(false);return true}}
+if(my===runId)setPlay(false);return true}
+function sentences(t){return(t.match(/[^.!?…]+[.!?…]*["»«“”]*\s*/g)||[t]).filter(s=>s.trim())}
+let deVoice=null;
+function pickVoice(){if(!window.speechSynthesis)return null;const vs=speechSynthesis.getVoices();deVoice=vs.find(v=>/^de[-_]DE/i.test(v.lang))||vs.find(v=>/^de/i.test(v.lang))||null;return deVoice}
+if(window.speechSynthesis){pickVoice();speechSynthesis.addEventListener("voiceschanged",pickVoice)}
+const NOVOICE="Kein Ton: Dieser Browser hat keine deutsche Stimme.";
+function mkU(text){const u=new SpeechSynthesisUtterance(text);u.lang=deVoice?deVoice.lang:"de-DE";if(deVoice)u.voice=deVoice;u.rate=rate;return u}
+function webSpeak(lines){if(!window.speechSynthesis){setPlay(false);setSync(NOVOICE);return}const my=++runId;speechSynthesis.cancel();setTimeout(()=>{if(my!==runId)return;pickVoice();
+if(!speechSynthesis.getVoices().length){setPlay(false);setSync(NOVOICE);return}
+const q=[];lines.forEach((l,i)=>sentences(l.text).forEach(s=>q.push([s,i])));if(!q.length){setPlay(false);return}
+q.forEach(([s,i],k)=>{const u=mkU(s);u.onstart=()=>markPara(i);if(k===q.length-1)u.onend=()=>{if(my===runId)setPlay(false)};
+u.onerror=e=>{if(e.error==="interrupted"||e.error==="canceled")return;setPlay(false);setSync("Vorlesen fehlgeschlagen ("+e.error+")")};speechSynthesis.speak(u)});
+speechSynthesis.resume()},150)}
+$("play").onclick=async()=>{if(playing){stopAudio();return}if(!cur)return;const t=cur,lines=t.paras.map((p,i)=>({text:plain(p),id:"p"+i,language:"de",rate}));setPlay(true);
+if(tts){tts.speak(lines,{rate,language:"de"}).then(()=>setPlay(false)).catch(e=>{setPlay(false);if(e&&e.code==="not_granted")tts=null});return}
+if(await fileSpeak(t))return;
+if(playing&&cur===t)webSpeak(lines)};
+$("speed").onclick=()=>{rate=rate<0.9?1:0.85;$("speed").textContent="Tempo: "+(rate<0.9?"langsam":"normal");aud.playbackRate=rate;if(tts&&playing)try{tts.setRate(rate)}catch(e){}};
+function webSay(text){if(!window.speechSynthesis){setSync(NOVOICE);return}try{speechSynthesis.cancel();setTimeout(()=>{pickVoice();if(!speechSynthesis.getVoices().length){setSync(NOVOICE);return}speechSynthesis.speak(mkU(text));speechSynthesis.resume()},120)}catch(e){}}
+function say(text){if(tts){tts.speak(text,{language:"de",rate}).catch(()=>{});return}
+stopAudio();const my=runId;playSrc(`audio/w/${hashOf(text)}.mp3`).catch(()=>{if(my===runId)webSay(text)})}
+
+/* ---------- exam ---------- */
+const PASS=0.8;
+const shuffleArr=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const qTotal=t=>{const p=S.prog[t.id];return p&&p.n||(t.quiz||[]).length};
+function isPassed(t){const p=S.prog[t.id];if(!p)return false;if(p.passed)return true;const n=(t.quiz||[]).length;return!p.n&&n>0&&p.best>=Math.ceil(n*PASS)}
+function reshuffle(q){const o=shuffleArr(q.o.map((x,i)=>i));return{...q,o:o.map(i=>q.o[i]),a:o.indexOf(q.a)}}
+/* exam: 1 comprehension + 4 grammar/phrase questions + 2 vocabulary questions (4 options) = 7, new choice every attempt */
+const base=l=>String(l||"").split(/[,(]/)[0].replace(/^(sich|der|die|das|ein|jemandem)\s+/,"").trim().toLowerCase();
+const synset=g=>new Set((g.s||[]).map(x=>x.replace(/\(.*?\)/g,"").trim().toLowerCase()).concat(base(g.l)));
+function clash(a,b){const A=synset(a),B=synset(b);if(base(a.l)===base(b.l)||a.e===b.e||a.en===b.en)return true;for(const x of A)if(B.has(x))return true;return false}
+function vocabQs(t,n){const G=Object.values(t.gloss||{}).filter(g=>g&&g.l&&g.e&&glossClass(g.t)!=="ord"&&!/Konjunktion/.test(g.t||""));
+const out=[];for(const g of shuffleArr(G)){if(out.length>=n)break;const ds=shuffleArr(G.filter(x=>x!==g&&!clash(x,g)));
+const pick=[];ds.forEach(x=>{if(pick.length<3&&!pick.some(y=>clash(x,y)))pick.push(x)});if(pick.length<3)continue;
+const o=shuffleArr([g,...pick]);out.push({g:"Wortschatz",q:`Welcher Ausdruck aus dem Text passt zu dieser Erklärung: „${g.e}“`,o:o.map(x=>x.l),a:o.indexOf(g),w:`„${g.l}“ (${g.en})`})}
+return out}
+function pickExam(t){const own=t.quiz.map(reshuffle),comp=shuffleArr(own.filter(q=>q.g==="Verständnis")),rest=shuffleArr(own.filter(q=>q.g!=="Verständnis"));
+let qs=comp.slice(0,1).concat(rest.slice(0,4),vocabQs(t,2));if(qs.length<7)qs=qs.concat(rest.slice(4),comp.slice(1)).slice(0,7);return shuffleArr(qs)}
+function renderExam(t){const ex=$("exam");if(!t.quiz||!t.quiz.length){ex.innerHTML="";return}
+const qs=pickExam(t),need=Math.ceil(qs.length*PASS),pick={};
+ex.innerHTML=`<div class="exam"><h2>Prüfung</h2><p class="small" style="margin:0">${qs.length} Fragen · bestanden ab ${need}</p>
+<div id="qz">${qs.map((q,i)=>`<div class="q" data-i="${i}"><span class="chip">${i+1}</span><div class="qt" lang="de">${esc(q.q)}</div>${q.o.map((o,j)=>`<button class="opt" data-j="${j}" lang="de">${esc(o)}</button>`).join("")}<div class="why" lang="de"></div></div>`).join("")}</div>
+<div class="submit"><button class="btn pri" id="q-go" disabled>Abgeben</button><span class="small" id="q-left">${qs.length} offen</span></div><div id="qres"></div></div>`;
+const left=()=>{const k=qs.length-Object.keys(pick).length;$("q-go").disabled=k>0;$("q-left").textContent=k?`${k} offen`:""};
+$("qz").addEventListener("click",ev=>{const b=ev.target.closest(".opt");if(!b||ex.dataset.done)return;const div=b.closest(".q");
+div.querySelectorAll(".opt").forEach(x=>x.classList.toggle("sel",x===b));pick[div.dataset.i]=+b.dataset.j;left()});
+ex.dataset.done="";
+$("q-go").onclick=()=>{ex.dataset.done=1;let right=0;
+qs.forEach((q,i)=>{const div=ex.querySelector(`.q[data-i="${i}"]`),j=pick[i],ok=j===q.a;if(ok)right++;const os=div.querySelectorAll(".opt");
+os.forEach(x=>x.classList.remove("sel"));os[q.a].classList.add("ok");if(!ok)os[j].classList.add("bad");div.classList.add(ok?"q-ok":"q-bad");
+div.querySelector(".why").textContent=q.g+" · "+(ok?"Richtig. ":"Falsch. ")+(q.w||"")});
+const passed=right>=need,p=S.prog[t.id]||{best:0},prevN=p.n||(t.quiz||[]).length;
+if(!p.best||right/qs.length>=(p.best||0)/prevN){p.best=right;p.n=qs.length}p.last=right;p.read=p.read||Date.now();p.at=Date.now();p.passed=!!(p.passed||passed||isPassed(t));S.prog[t.id]=p;save();
+$("q-go").parentNode.hidden=true;
+$("qres").innerHTML=`<div class="score ${passed?"pass":"fail"}"><div><b style="font-size:18px">${passed?"✓ Bestanden":"Nicht bestanden"}: ${right} von ${qs.length} richtig</b>${passed?"":`<div class="small">Nötig: ${need}</div>`}</div><span style="display:flex;gap:8px"><button class="btn" id="again">Nochmal</button><a class="btn pri" href="#bibliothek" style="text-decoration:none">Nächster Text</a></span></div>`;
+$("again").onclick=()=>{renderExam(t);$("exam").scrollIntoView({block:"start"})};
+const fb=ex.querySelector(".q-bad");(fb||$("qres")).scrollIntoView({block:"center",behavior:"smooth"});showDone(t)}}
+function showDone(t){const ps=isPassed(t),rd=isRead(t),d=$("r-done");d.hidden=!ps&&!rd;d.textContent=ps?"✓ Bestanden":"Gelesen";d.className="chip "+(ps?"c-ok":"c-read");
+const b=$("mark-read");b.classList.toggle("on",rd);b.textContent=rd?"✓ Gelesen":"Als gelesen markieren"}
+
+function cleanQuiz(q,tag){if(!Array.isArray(q))return[];return q.filter(x=>x&&typeof x.q==="string"&&Array.isArray(x.o)&&x.o.length>=2&&Number.isInteger(x.a)&&x.a>=0&&x.a<x.o.length).map(x=>({g:TAGS.includes(x.g)||x.g==="Verständnis"?x.g:(tag&&tag!=="Gemischt"?tag:"Wortschatz"),q:x.q,o:x.o.map(String).slice(0,4),a:x.a,w:String(x.w||"")})).slice(0,8)}
+
+/* ---------- generator ---------- */
+let busy=false;
+async function generate(topic,track,btn){const msg=$("gen-msg");msg.className="msg";
+if(busy)return;
+if(!sample){msg.className="msg err";msg.textContent=sample===false?"Neue Texte sind hier nicht verfügbar. Die fertigen Texte funktionieren.":"Einen Moment, die Funktion lädt noch. Tippe gleich noch einmal.";msg.scrollIntoView({block:"nearest"});return}
+busy=true;if(btn)btn.querySelector(".meta span:last-child").textContent="Claude schreibt …";
+msg.textContent="Claude schreibt einen Text über „"+topic+"“. Das dauert etwa eine halbe Minute …";msg.scrollIntoView({block:"nearest"});
+const style=track==="ki"?"Fachlich korrekt für einen KI-Ingenieur, aber vereinfacht: keine Formeln, keine wissenschaftliche Sprache, Konzepte anschaulich erklären. Englische Fachbegriffe (Transformer, Token) so verwenden wie in der deutschen Branche üblich; der Lernwert liegt in den deutschen Verben, Verbindungen und Satzstrukturen.":"Eine realistische Situation, die Neuankömmlinge in Deutschland erleben, keine Smalltalk-Themen. Praktisch und korrekt für Deutschland; keine genauen Beträge oder Fristen, die sich oft ändern. Typische Behörden- und Alltagswörter verwenden.";
+const prompt=`Schreibe einen deutschen Lesetext für eine Person, die Deutsch lernt (Muttersprache Arabisch). Kein Kurs, keine Niveaustufen: natürliches Deutsch, in dem einfache und schwierige Strukturen gemischt vorkommen.
+Thema: ${topic}
+${style}
+Länge: 3 Absätze, zusammen 170 bis 230 Wörter. Grammatik bunt gemischt, von Grundlagen bis fortgeschritten: Artikel und Kasus, Verbstellung, Nebensätze, Relativsätze, Passiv, trennbare Verben (getrennt im Hauptsatz), Verben mit Präposition, Konjunktiv II, feste Verbindungen und Redewendungen.
+Markiere 8 bis 11 lernwerte Stellen so: [[schlüssel|Wort im Text]]. Bei getrennten Teilen denselben Schlüssel für jeden Teil, z. B. "Man [[fe|friert]] die Gewichte [[fe|ein]]." oder "Das Modell [[av|geht]] [[av|von]] Rauschen [[av|aus]]." Bevorzuge trennbare Verben, Verben mit Präposition, feste Verbindungen und Redewendungen; dazu wenige wichtige Nomen. Schlüssel: nur Kleinbuchstaben, 2 bis 4 Zeichen.
+Antworte nur mit JSON:
+{"title":"kurzer deutscher Titel",
+"paras":["Absatz 1","Absatz 2","Absatz 3"],
+"gloss":{"schlüssel":{"l":"Wörterbuchform (Nomen mit Artikel und Plural; Verben mit Präposition und Kasus, z. B. ausgehen von (+ Dativ))","t":"Trennbares Verb | Trennbares Verb + Präposition | Verb + Präposition | Reflexives Verb | Feste Verbindung | Redewendung | Nomen | Adjektiv | Verb","e":"einfache Erklärung auf Deutsch in leichten Worten, max. 18 Wörter","s":["2 bis 4 Synonyme"],"ar":"arabische Übersetzung","en":"englische Übersetzung"}},
+"quiz":[6 anspruchsvolle Fragen in zufälliger Reihenfolge, jede falsche Option eindeutig falsch (grammatisch falsch oder dem Text widersprechend): 2 zum Inhalt, die genaues Lesen verlangen ("g":"Verständnis"), 3 zur Grammatik aus dem Text, eher schwer ("g" eine aus: ${TAGS.slice(0,8).join(", ")}), 1 zu einer Wortverbindung ("g":"Feste Verbindungen"). Format: {"g":"…","q":"Frage oder Lückensatz mit ___","o":["A","B","C","D"],"a":Index der richtigen Antwort,"w":"kurze Erklärung auf einfachem Deutsch"}. Die richtige Antwort nicht immer an derselben Position.]}`;
+try{const r=await sample.json(prompt,{modelTier:"default"});
+if(!r||!Array.isArray(r.paras)||!r.paras.length||!r.title)throw{code:"bad"};
+const id="gen-"+Date.now().toString(36);const gl={};
+Object.entries(r.gloss||{}).forEach(([k,v])=>{if(/^[\w-]{1,12}$/.test(k)&&v&&v.l)gl[k]={l:String(v.l),t:String(v.t||""),e:String(v.e||""),s:Array.isArray(v.s)?v.s.map(String).slice(0,5):[],ar:String(v.ar||""),en:String(v.en||"")}});
+const t={id,track,title:String(r.title).slice(0,140),paras:r.paras.map(String).slice(0,6),gloss:gl,quiz:cleanQuiz(r.quiz),topic,at:Date.now()};
+S.gen[id]=t;saveLocal();if(col)chain=chain.then(()=>col.doc("text-"+id).set(t)).catch(()=>{});
+msg.textContent="Tippe auf eine Karte. Karten mit „Neu“ schreibt Claude beim ersten Öffnen für dich.";location.hash="#lesen-"+id}
+catch(e){msg.className="msg err";msg.textContent=e&&e.code==="rate_limited"?"Zu viele Anfragen. Versuch es in einer Minute noch einmal.":e&&e.code==="not_granted"?"Neue Texte sind ausgeschaltet. Die fertigen Texte funktionieren.":"Der Text konnte nicht erstellt werden. Tippe noch einmal.";if(btn)btn.querySelector(".meta span:last-child").textContent="Claude schreibt den Text"}
+finally{busy=false}}
+
+/* ---------- routing ---------- */
+function route(){const h=location.hash.slice(1);const v=h.startsWith("lesen-")?"read":"lib";
+$("v-lib").hidden=v!=="lib";$("v-read").hidden=v!=="read";
+if(v!=="read"){stopAudio();panel.classList.add("empty")}
+if(v==="lib")renderLib();else openText(h.slice(6))}
+window.addEventListener("hashchange",route);
+route();
+
+if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(()=>{});
+
+/* ---------- capabilities ---------- */
+(async()=>{const cl=window.claude;if(!cl||!cl.use){sample=false;return}
+cl.use("sample").then(s=>{sample=s||false}).catch(()=>{sample=false});
+cl.use("tts").then(t=>{if(!t)return;tts=t;try{t.onLine(({id})=>{if(id)markPara(String(id).slice(1))});t.onState(({state})=>{if(state==="idle")setPlay(false)})}catch(e){}}).catch(()=>{});
+try{const db=await cl.use("db");const us=await cl.use("user");if(!db||!us){setSync("Speichert auf diesem Gerät");return}
+const uid=await us.id();if(!uid){setSync("Speichert auf diesem Gerät");return}
+const c=db.collection("data/users/"+uid);setSync("Verbinde …");
+const to=setTimeout(()=>setSync("Synchronisation gerade nicht erreichbar. Speichert auf diesem Gerät."),10000);
+const snap=await c.get();clearTimeout(to);let remoteU=0;
+snap.docs.forEach(d=>{const v=d.data();if(!v)return;
+if(d.id==="state"){remoteU=v.u||0;
+Object.entries(v.prog||{}).forEach(([k,p])=>{const l=S.prog[k];if(!l||(p.at||0)>(l.at||0))S.prog[k]={...p,passed:!!(p.passed||(l&&l.passed)),read:p.read||(l&&l.read)}});}
+else if(d.id.startsWith("text-")&&v.id&&Array.isArray(v.paras))S.gen[v.id]=v});
+col=c;saveLocal();setSync("Synchronisiert zwischen Handy und PC");
+const localGen=Object.values(S.gen).filter(t=>!snap.docs.some(d=>d.id==="text-"+t.id));
+localGen.forEach(t=>{chain=chain.then(()=>c.doc("text-"+t.id).set(t)).catch(()=>{})});
+if(S.u>remoteU||!remoteU)push();
+if(!$("v-lib").hidden)renderLib()}
+catch(e){setSync("Speichert auf diesem Gerät")}})();
+</script>
+</body>
+</html>
