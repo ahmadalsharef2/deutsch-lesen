@@ -15,6 +15,7 @@ Progress (read, passed, last text) is kept in the browser's local storage, separ
 - `audio/p/<text-id>-<n>.mp3` – each paragraph read aloud (Piper, voice de_DE-thorsten-high)
 - `audio/w/<hash>.mp3` – single words and phrases; the name is the FNV-1a hash of the text
 - `rel.js` – relative clauses: tapping the pronoun or verb highlights the noun it refers to
+- `small.js` – small words with several meanings (dabei, also, noch …) and which one applies in each sentence
 - `private/` – optional local-only texts and their audio; ignored by git, so they are never published
 - `sw.js`, `manifest.webmanifest`, icons – offline cache and home-screen install
 

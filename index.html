@@ -100,6 +100,7 @@ main{max-width:1120px;margin:0 auto;padding:16px 16px 120px}
 .picked{background:var(--mark);color:#16202A}
 .text .relp,.legend .relp{box-shadow:inset 0 -2px 0 var(--ord)}.legend .relp{border-radius:0;color:var(--muted)}
 .text .ant{background:var(--mark)!important;color:#16202A!important;box-shadow:0 0 0 2px var(--ord)}
+.here{margin-top:4px;background:var(--accent-bg);border-radius:10px;padding:8px 12px}
 .relbox{margin-bottom:12px;padding:8px 12px;border-radius:10px;background:var(--ord-bg)}.relbox .eq{font-family:var(--f-read);font-size:18px;color:var(--ord)}
 .t.v{text-decoration:underline dotted var(--muted);text-decoration-thickness:1.5px;text-underline-offset:5px}
 .legend .uline{text-decoration:underline dotted var(--muted);text-underline-offset:4px;color:var(--muted)}
@@ -186,6 +187,7 @@ main{max-width:1120px;margin:0 auto;padding:16px 16px 120px}
 <script src="texts2.js"></script>
 <script src="vocab.js"></script>
 <script src="rel.js"></script>
+<script src="small.js"></script>
 <script src="private/texts.js"></script>
 <script>
 const TEXTS=[
@@ -375,8 +377,19 @@ const d=el.dataset,ri=d.relq!=null?d.relq:d.rela!=null?d.rela:d.relv;
 const sent=el.closest(".sent");const ctx=sent?sent.textContent.trim():"";
 if(el.classList.contains("g")){const k=el.dataset.k;document.querySelectorAll(`#r-text .g[data-k="${k}"]`).forEach(e=>e.classList.add("on"));
 showEntry(cur.gloss[k]);if(ri!=null)showRel(ri);return}
-el.classList.add("picked");const vb=cur.vocab&&cur.vocab[el.textContent];if(vb){showQuick(vb,el.textContent,ctx,sent,el);if(ri!=null)showRel(ri);return}
+el.classList.add("picked");const sm=smallOf(el);if(sm){showSmall(sm);if(ri!=null)showRel(ri);return}
+const vb=cur.vocab&&cur.vocab[el.textContent];if(vb){showQuick(vb,el.textContent,ctx,sent,el);if(ri!=null)showRel(ri);return}
 if(ri!=null){showRel(ri,true);return}lookup(el.textContent,ctx,sent,el)}
+/* small words with several meanings: which meaning applies here is stored by the neighbouring words */
+function smallOf(el){const w=el.textContent.toLowerCase(),m=(window.SMALL||{})[w==="beim"?"bei":w];if(!m)return null;
+const p=el.closest("p"),r=document.createRange();r.setStart(p,0);r.setEnd(el,0);const at=r.toString().length,ts=[...p.textContent.matchAll(TOK)],i=ts.findIndex(t=>t.index===at);
+const key=[ts[i-1]?ts[i-1][0]:"",el.textContent,ts[i+1]?ts[i+1][0]:""].join(" ").toLowerCase(),picks=((cur.priv?window.PRIVATE_PICK:window.SMALL_PICK)||{})[cur.id];
+return{w,m,pick:picks?picks[key]:undefined,note:(window.SMALL_NOTE||{})[w],said:el.textContent}}
+function showSmall({w,m,pick,note,said}){panel.classList.remove("empty");panel.dataset.kind="w";
+const row=x=>`<div lang="de">${esc(x[0])}</div><div class="ar" lang="ar">${esc(x[1])}</div><div class="small" lang="en">${esc(x[2])}</div>`,here=pick===undefined?null:m[pick],others=m.filter((_,i)=>i!==pick);
+panel.innerHTML=`<div class="p-head"><h3 lang="de">${esc(w)}</h3><button class="icon-btn" id="p-say" aria-label="Aussprache anhören">🔊</button><button class="p-x" id="p-x" aria-label="Schließen">×</button></div>${here?`<div class="lab">Hier</div><div class="here">${row(here)}</div>`:""}${others.length?`<div class="lab">${here?"Sonst auch":"Bedeutungen"}</div><ul class="sl" style="margin-top:4px">${others.map(x=>`<li>${row(x)}</li>`).join("")}</ul>`:""}${note?`<div class="small" lang="de" style="margin-top:10px">${esc(note)}</div>`:""}`;
+$("p-x").onclick=closePanel;$("p-say").onclick=()=>say(said)}
+const trLinks=x=>["ar","en"].map(l=>`<a class="btn" href="https://translate.google.com/?sl=de&tl=${l}&op=translate&text=${encodeURIComponent(x)}" target="_blank" rel="noopener" style="text-decoration:none">${l==="ar"?"Übersetzen (AR)":"EN"}</a>`).join("");
 function showQuick(v,word,ctx,sent,el){panel.classList.remove("empty");panel.dataset.kind="w";
 panel.innerHTML=`<div class="p-head"><h3 lang="de">${esc(v.l)}</h3><button class="icon-btn" id="p-say" aria-label="Aussprache anhören">🔊</button><button class="p-x" id="p-x" aria-label="Schließen">×</button></div><div class="tr"><div class="lab">العربية</div><div class="ar" lang="ar">${esc(v.ar)}</div><div class="lab">English</div><div class="en" lang="en">${esc(v.en)}</div></div>${sample?`<div style="margin-top:14px"><button class="btn" id="p-more">Auf Deutsch erklären</button></div>`:""}`;
 $("p-x").onclick=closePanel;$("p-say").onclick=()=>say(v.l.replace(/\(.*?\)/g,""));const m=$("p-more");if(m)m.onclick=()=>lookup(word,ctx,sent,el)}
@@ -399,7 +412,7 @@ const an=s.anchorNode&&(s.anchorNode.nodeType===1?s.anchorNode:s.anchorNode.pare
 panel.classList.remove("empty");panel.dataset.kind="w";
 panel.innerHTML=`<div class="p-head"><h3 lang="de">${esc(x.length>160?x.slice(0,160)+"…":x)}</h3><button class="icon-btn" id="p-say" aria-label="Vorlesen">🔊</button><button class="p-x" id="p-x" aria-label="Schließen">×</button></div>
 ${items.length?`<ul class="sl">${items.map(e=>`<li><b lang="de">${esc(e.x||e.l)}</b><div class="ar" lang="ar">${esc(e.ar)}</div><div class="small" lang="en">${esc(e.en)}</div></li>`).join("")}</ul>`:""}
-<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><a class="btn" href="https://translate.google.com/?sl=de&tl=ar&op=translate&text=${encodeURIComponent(x)}" target="_blank" rel="noopener" style="text-decoration:none">Übersetzen (AR)</a><a class="btn" href="https://translate.google.com/?sl=de&tl=en&op=translate&text=${encodeURIComponent(x)}" target="_blank" rel="noopener" style="text-decoration:none">EN</a><button class="btn" id="p-copy">Kopieren</button>${sample?`<button class="btn" id="p-more">Erklären</button>`:""}</div>`;
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">${trLinks(x)}<button class="btn" id="p-copy">Kopieren</button>${sample?`<button class="btn" id="p-more">Erklären</button>`:""}</div>`;
 $("p-x").onclick=closePanel;$("p-say").onclick=()=>sayPhrase(x);
 $("p-copy").onclick=()=>{try{navigator.clipboard.writeText(x).then(()=>{$("p-copy").textContent="Kopiert"},()=>{})}catch(e){}};
 const m=$("p-more");if(m)m.onclick=()=>lookup(x,ctx,sent,null)}
@@ -425,7 +438,7 @@ const keyOf=e=>String(e.l||"").toLowerCase().replace(/\s+/g," ").trim().slice(0,
 let lookAbort=null;
 async function lookup(word,ctx,sentEl,el){const ck=(word+"|"+ctx).toLowerCase().slice(0,300);
 if(S.look[ck]){applyLook(S.look[ck],word,ctx,sentEl,el);return}
-if(!sample){panelMsg(word,sample===false?"Keine Erklärung offline. Markierte und unterstrichene Wörter gehen immer.":"Lädt noch – gleich noch einmal tippen.");return}
+if(!sample){panelMsg(word,sample===false?"Keine Erklärung offline.":"Lädt noch – gleich noch einmal tippen.");if(sample===false)panel.insertAdjacentHTML("beforeend",`<div style="display:flex;gap:8px">${trLinks(word)}</div>`);return}
 panelMsg(word,"Sucht …");
 if(lookAbort)lookAbort.abort();lookAbort=new AbortController();
 const prompt=`Du hilfst einer Person, die Deutsch lernt (Muttersprache Arabisch, spricht gut Englisch).
