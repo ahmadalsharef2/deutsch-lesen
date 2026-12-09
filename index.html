@@ -188,7 +188,6 @@ main{max-width:1120px;margin:0 auto;padding:16px 16px 120px}
 <script src="vocab.js"></script>
 <script src="rel.js"></script>
 <script src="small.js"></script>
-<script src="private/texts.js"></script>
 <script>
 const TEXTS=[
 {id:"ki-whisper",track:"ki",level:"B2",title:"Whisper: Wie ein Modell gesprochene Sprache in Text verwandelt",
@@ -294,7 +293,7 @@ quiz:[{g:"Verständnis",q:"Muss man dem Arbeitgeber die Diagnose sagen?",o:["Nei
 (function(){const shuffle=q=>{const idx=q.o.map((_,i)=>i);for(let i=idx.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}q.a=idx.indexOf(q.a);q.o=idx.map(i=>q.o[i]);return q};
 const norm=t=>{Object.keys(t.gloss||{}).forEach(k=>{const v=t.gloss[k];if(Array.isArray(v))t.gloss[k]={l:v[0],t:v[1],e:v[2],s:v[3]?v[3].split(";"):[],ar:v[4],en:v[5],x:v[6]}});t.quiz=(t.quiz||[]).map(q=>shuffle(Array.isArray(q)?{g:q[0],q:q[1],o:q[2].slice(),a:q[3],w:q[4]||""}:{...q,o:q.o.slice()}));return t};
 const EX=window.EXTRA_GLOSS||{};TEXTS.forEach(t=>{if(EX[t.id])Object.assign(t.gloss,EX[t.id]);norm(t)});
-(window.MORE_TEXTS||[]).forEach(t=>TEXTS.push(norm(t)));(window.MORE_TEXTS2||[]).forEach(t=>TEXTS.push(norm(t)));(window.PRIVATE_TEXTS||[]).forEach(t=>{t.priv=true;TEXTS.push(norm(t))});
+(window.MORE_TEXTS||[]).forEach(t=>TEXTS.push(norm(t)));(window.MORE_TEXTS2||[]).forEach(t=>TEXTS.push(norm(t)));
 const FX=window.EXTRA_FIG||{},VB=window.VOCAB||{};TEXTS.forEach(t=>{if(FX[t.id])t.fig=FX[t.id];const v={};(t.words||VB[t.id]||[]).forEach(s=>{const p=s.split("|");v[p[0]]={l:p[1],ar:p[2],en:p[3]}});t.vocab=v})})();
 const SUGG0={ki:["Mixture of Experts","Vision Transformer","RLHF","Quantisierung","RAG mit Vektordatenbanken","Graph Neural Networks","CNNs für Bilderkennung","Knowledge Distillation","Speculative Decoding","Reinforcement Learning"],
 alltag:["Krankenkasse wählen","Handyvertrag kündigen","Mülltrennung im Haus","Mahnung bekommen","Elternabend in der Kita","Führerschein umschreiben","Kontoeröffnung","Rundfunkbeitrag","WG-Casting","Steuererklärung mit ELSTER","Termin bei der Ausländerbehörde","Kündigungsfrist im Mietvertrag"]};
@@ -383,7 +382,7 @@ if(ri!=null){showRel(ri,true);return}lookup(el.textContent,ctx,sent,el)}
 /* small words with several meanings: which meaning applies here is stored by the neighbouring words */
 function smallOf(el){const w=el.textContent.toLowerCase(),m=(window.SMALL||{})[w==="beim"?"bei":w];if(!m)return null;
 const p=el.closest("p"),r=document.createRange();r.setStart(p,0);r.setEnd(el,0);const at=r.toString().length,ts=[...p.textContent.matchAll(TOK)],i=ts.findIndex(t=>t.index===at);
-const key=[ts[i-1]?ts[i-1][0]:"",el.textContent,ts[i+1]?ts[i+1][0]:""].join(" ").toLowerCase(),picks=((cur.priv?window.PRIVATE_PICK:window.SMALL_PICK)||{})[cur.id];
+const key=[ts[i-1]?ts[i-1][0]:"",el.textContent,ts[i+1]?ts[i+1][0]:""].join(" ").toLowerCase(),picks=(window.SMALL_PICK||{})[cur.id];
 return{w,m,pick:picks?picks[key]:undefined,note:(window.SMALL_NOTE||{})[w],said:el.textContent}}
 function showSmall({w,m,pick,note,said}){panel.classList.remove("empty");panel.dataset.kind="w";
 const row=x=>`<div lang="de">${esc(x[0])}</div><div class="ar" lang="ar">${esc(x[1])}</div><div class="small" lang="en">${esc(x[2])}</div>`,here=pick===undefined?null:m[pick],others=m.filter((_,i)=>i!==pick);
@@ -397,7 +396,7 @@ $("r-text").addEventListener("click",e=>{if(selText().includes(" "))return;onTap
 /* all underlined words of all texts, by the form in the text: translations for a selected phrase */
 const TOK=/[A-Za-zÄÖÜäöüß0-9][A-Za-zÄÖÜäöüß0-9\-]*/g;let DICT=null;
 function dict(){if(DICT)return DICT;DICT={};allTexts().forEach(t=>Object.entries(t.vocab||{}).forEach(([w,e])=>{if(!DICT[w])DICT[w]=e}));return DICT}
-const playWord=w=>{const f=`audio/w/${hashOf(w)}.mp3`,my=runId;return playSrc(f).catch(e=>{if(my!==runId)throw e;return playSrc("private/"+f)})};
+const playWord=w=>playSrc(`audio/w/${hashOf(w)}.mp3`);
 /* a phrase is read word by word from the word recordings (works without a browser voice); browser voice if a recording is missing */
 async function sayPhrase(x){if(tts){tts.speak(x,{language:"de",rate}).catch(()=>{});return}
 stopAudio();const my=runId,ws=x.match(TOK)||[];
@@ -480,7 +479,7 @@ const hashOf=t=>{let h=0x811c9dc5;for(const b of new TextEncoder().encode(String
 function playSrc(src){return new Promise((res,rej)=>{aud.onended=()=>res();aud.onerror=()=>rej(0);aud.src=src;aud.playbackRate=rate;aud.play().catch(rej)})}
 async function fileSpeak(t){const my=++runId;
 for(let i=0;i<t.paras.length;i++){if(my!==runId)return true;markPara(i);
-try{await playSrc(`${t.priv?"private/":""}audio/p/${t.id}-${i}.mp3`)}catch(e){if(my!==runId)return true;if(i===0)return false;setPlay(false);return true}}
+try{await playSrc(`audio/p/${t.id}-${i}.mp3`)}catch(e){if(my!==runId)return true;if(i===0)return false;setPlay(false);return true}}
 if(my===runId)setPlay(false);return true}
 function sentences(t){return(t.match(/[^.!?…]+[.!?…]*["»«“”]*\s*/g)||[t]).filter(s=>s.trim())}
 let deVoice=null;

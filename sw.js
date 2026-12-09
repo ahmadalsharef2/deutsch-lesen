@@ -1,5 +1,5 @@
 /* Offline cache. App files are stored on install; the page copies all recordings into "dl-media" (see saveAudio). */
-const V="dl-v5",APP=["./","index.html","texts.js","texts2.js","vocab.js","rel.js","small.js","manifest.webmanifest","icon.svg","icon-192.png","icon-512.png","apple-touch-icon.png"];
+const V="dl-v6",APP=["./","index.html","texts.js","texts2.js","vocab.js","rel.js","small.js","manifest.webmanifest","icon.svg","icon-192.png","icon-512.png","apple-touch-icon.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(APP.map(u=>new Request(u,{cache:"no-cache"})))).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V&&k!=="dl-media").map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 
