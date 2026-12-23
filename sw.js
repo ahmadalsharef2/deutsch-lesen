@@ -7,8 +7,12 @@ const tell=m=>self.clients.matchAll({type:"window",includeUncontrolled:true}).th
 const once=f=>{let p=null;return()=>p||(p=f().catch(()=>{}).finally(()=>{p=null}))};
 
 self.addEventListener("install",e=>{e.waitUntil(caches.open(APPC).then(c=>c.addAll(APP.map(u=>new Request(u,{cache:"reload"})))).then(()=>self.skipWaiting()))});
-/* only this app's old caches: other pages on the same address keep theirs */
-self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>/^dl-v\d+$/.test(k)).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+/* Remove only this app's old caches: other pages on the same address keep theirs. A phone that still has the old
+   version shows its old stored page on this start: load the new one in its place, and start saving recordings at once. */
+self.addEventListener("activate",e=>{e.waitUntil((async()=>{const old=(await caches.keys()).filter(k=>/^dl-v\d+$/.test(k));
+await Promise.all(old.map(k=>caches.delete(k)));await self.clients.claim();
+if(old.length)(await self.clients.matchAll({type:"window"})).forEach(c=>{try{c.navigate(c.url).catch(()=>{})}catch(x){}});
+sync()})())});
 
 /* Newer app files: fetch all, replace the stored copy only if all arrived and something changed, then tell the page. */
 const same=(a,b)=>{if(a.byteLength!==b.byteLength)return false;const x=new Uint8Array(a),y=new Uint8Array(b);for(let i=0;i<x.length;i++)if(x[i]!==y[i])return false;return true};
